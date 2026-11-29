@@ -11,7 +11,7 @@ export interface AutoplayOptions {
 	pauseOnHover?: boolean;
 	/** Pause while the keyboard focus is in the carousel. @default true */
 	pauseOnFocus?: boolean;
-	/** Stop at the last snap, if `loop` is `false`. @default false */
+	/** Stop at the last snap, if `loop` and `rewind` are `false`. @default false */
 	stopOnLastSnap?: boolean;
 	/** Start with the carousel. @default true */
 	playOnInit?: boolean;
@@ -78,6 +78,8 @@ export interface Labels {
 	next?: string;
 	/** @default 'Go to slide %d' */
 	dot?: string;
+	/** The text that shows with `dotsStyle: 'fraction'`. @default '%d / %n' */
+	fraction?: string;
 	/** @default 'Start the slide show' */
 	play?: string;
 	/** @default 'Stop the slide show' */
@@ -110,6 +112,8 @@ export interface ClassNames {
 	dotsGlide?: string;
 	/** On the window of the dots, with `dotsStyle: 'all'`. */
 	dotsAll?: string;
+	/** On the window of the dots, with `dotsStyle: 'fraction'`. */
+	dotsFraction?: string;
 	dot?: string;
 	playButton?: string;
 	/** @default 'clone' */
@@ -145,6 +149,10 @@ export interface Options {
 	dir?: 'ltr' | 'rtl' | 'auto';
 	/** The first slide comes after the last slide. @default false @see {@link https://twistedandy.github.io/better-carousel/#loop | example} */
 	loop?: boolean;
+	/** Without the loop: a step forward from the last snap goes to the first snap, and a step back from the first snap goes to the last snap. The arrows, the arrow keys, `goToNext()` and `goToPrev()` make such a step. A drag does not. @default false @see {@link https://twistedandy.github.io/better-carousel/#rewind | example} */
+	rewind?: boolean;
+	/** The slides do not move: all slides are at the same place, and the opacity shows the selected slide. See fade. @default false @see {@link https://twistedandy.github.io/better-carousel/#fade | example} */
+	fade?: boolean;
 	/** `'auto'`: add clones only if the loop needs them. `'fill'`: add clones that fill the window. `false`: add no clones. @default 'auto' @see {@link https://twistedandy.github.io/better-carousel/#clones | example} */
 	clones?: 'auto' | 'fill' | false;
 	/** `true`: glide after a drag and stop at any position. `'snap'`: glide and stop at the nearest snap. @default false @see {@link https://twistedandy.github.io/better-carousel/#free | example} */
@@ -195,9 +203,9 @@ export interface Options {
 	arrows?: boolean | Element | string;
 	/** Add the dots. The values are the same as for `arrows`. @default true @see {@link https://twistedandy.github.io/better-carousel/#heading | example} */
 	dots?: boolean | Element | string;
-	/** The style of the dots. `'zoom'`: a window of 5 dots that slides, with smaller dots at the ends. `'glide'`: the zoom, and the marker of the selected dot stretches on its way. `'all'`: all dots with the same size, and the selected dot is larger and has another color. @default 'glide' @see {@link https://twistedandy.github.io/better-carousel/#dots | example} */
-	dotsStyle?: 'zoom' | 'glide' | 'all';
-	/** The texts for screen readers: `carousel`, `slide` (`'%d of %n'`), `prev`, `next`, `dot` (`'Go to slide %d'`), `play`, `pause`. `%d` is the slide number, and `%n` is the number of slides. An empty text adds no name. @see {@link https://twistedandy.github.io/better-carousel/#accessibility | example} */
+	/** The style of the dots. `'zoom'`: a window of 5 dots that slides, with smaller dots at the ends. `'glide'`: the zoom, and the marker of the selected dot stretches on its way. `'all'`: all dots with the same size, and the selected dot is larger and has another color. `'fraction'`: no dots, and a text such as "3 / 8". @default 'glide' @see {@link https://twistedandy.github.io/better-carousel/#dots | example} */
+	dotsStyle?: 'zoom' | 'glide' | 'all' | 'fraction';
+	/** The texts for screen readers: `carousel`, `slide` (`'%d of %n'`), `prev`, `next`, `dot` (`'Go to slide %d'`), `play`, `pause`. `%d` is the slide number, and `%n` is the number of slides. An empty text adds no name. `fraction` (`'%d / %n'`) is the text that shows with `dotsStyle: 'fraction'`. @see {@link https://twistedandy.github.io/better-carousel/#accessibility | example} */
 	labels?: Labels;
 	/** A class prefix such as `'embla'`, or an object with the names to change. The Classes table gives all names. @default null @see {@link https://twistedandy.github.io/better-carousel/#embla | example} */
 	classes?: string | ClassNames | null;
@@ -260,9 +268,9 @@ export interface Carousel {
 	goToPrev(instant?: boolean): void;
 	/** Go to the snap that shows a slide. This slide becomes the selected slide. */
 	goToSlide(slide: number, instant?: boolean): void;
-	/** `true` if a next snap exists. In a loop, `true` if not all slides fit. */
+	/** `true` if a next snap exists. In a loop or with `rewind`, `true` if not all slides fit. */
 	canGoToNext(): boolean;
-	/** `true` if a previous snap exists. In a loop, `true` if not all slides fit. */
+	/** `true` if a previous snap exists. In a loop or with `rewind`, `true` if not all slides fit. */
 	canGoToPrev(): boolean;
 	/** The index of the selected snap. */
 	selectedSnap(): number;

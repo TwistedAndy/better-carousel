@@ -910,7 +910,11 @@ const groups = [
 			const value = await page.evaluate(async () => {
 				const carousel = window.byId('embla');
 				carousel.reinit({ dotsStyle: 'zoom' });
-				await new Promise((resolve) => setTimeout(resolve, 100));
+				// The dots come with the first measure pass. On a page that still loads, it can come later than 100 ms.
+				await new Promise((resolve) => {
+					carousel.on('reinit', resolve);
+					setTimeout(resolve, 3000);
+				});
 				const dots = [...carousel.rootNode().querySelectorAll('.embla_dot')],
 					marker = carousel.rootNode().querySelector('.embla_dots_marker');
 				carousel.goToSnap(6, true);
@@ -1994,7 +1998,97 @@ const groups = [
 		await frames();
 		const scrolled = await page.evaluate(() => !!window.lazy.at(-3).rootNode());
 		check('lazy: a carousel starts when it comes near the screen', scrolled);
-	}, { width: 390, height: 844 }]
+	}, { width: 390, height: 844 }],
+	['fade, rewind and fraction', async ({ page, check, state, settle, scrollTo }) => {
+		// The opacity of each slide, with "h" for a slide with visibility: hidden, and the left edge of each slide in the viewport
+		const look = () => page.evaluate(() => {
+			const carousel = window.byId('fade'),
+				view = carousel.viewportNode().getBoundingClientRect();
+			return {
+				opacity: carousel.slideNodes().map((node) => +(+getComputedStyle(node).opacity).toFixed(2)),
+				hidden: carousel.slideNodes().map((node) => getComputedStyle(node).visibility === 'hidden'),
+				left: carousel.slideNodes().map((node) => Math.round(node.getBoundingClientRect().left - view.left)),
+				container: carousel.containerNode().style.translate,
+				snap: carousel.selectedSnap(),
+				text: carousel.rootNode().querySelector('.better_dots').textContent
+			};
+		});
+
+		{
+			await scrollTo('fade');
+			const rest = await look();
+			check('fade: all slides are at the place of the selected slide, and only the selected slide shows', rest.left.every((left) => !left) && rest.opacity.join() === '1,0,0,0,0' && rest.hidden.join() === 'false,true,true,true,true' && !rest.container, JSON.stringify(rest));
+			check('fraction: the window of the dots shows the selected snap and the number of snaps', rest.text === '1 / 5', rest.text);
+
+			await page.evaluate(() => window.byId('fade').goToNext());
+			// The animation starts when the compositor has it
+			await page.waitForFunction(() => +getComputedStyle(window.byId('fade').slideNodes()[0]).opacity < 0.95, { timeout: 3000 }).catch(() => {});
+			const mid = await look(),
+				animations = await page.evaluate(() => window.byId('fade').slideNodes().map((node) => node.getAnimations().length).join(''));
+			check('fade: a motion is one opacity animation for each of the two slides', animations === '11000' && mid.opacity[0] > 0 && mid.opacity[0] < 1 && Math.abs(mid.opacity[0] + mid.opacity[1] - 1) < 0.05, JSON.stringify({ animations, mid }));
+			await settle('fade');
+			const next = await look();
+			check('fade: after the motion, the next slide shows', next.opacity.join() === '0,1,0,0,0' && next.snap === 1 && next.text === '2 / 5', JSON.stringify(next));
+
+			await page.evaluate(() => window.byId('fade').goToSnap(3));
+			await wait(250);
+			const jump = await look();
+			check('fade: a motion across two snaps does not show the slide between them', jump.opacity[2] === 0 && jump.hidden[2] && jump.opacity[1] > 0 && jump.opacity[3] > 0, JSON.stringify(jump));
+			await settle('fade');
+
+			await page.evaluate(() => window.byId('fade').goToSnap(4, true));
+			await page.evaluate(() => window.byId('fade').goToNext());
+			await settle('fade');
+			const loop = await look();
+			check('fade with loop: the first slide comes after the last slide, with no clones', loop.opacity.join() === '1,0,0,0,0' && loop.snap === 0 && await page.evaluate(() => window.byId('fade').containerNode().children.length) === 5, JSON.stringify(loop));
+
+			// A drag by a quarter of the viewport: the two slides share the opacity
+			const start = await state('fade'),
+				width = await page.evaluate(() => window.byId('fade').viewportNode().clientWidth);
+			await page.mouse.move(start.x, start.y);
+			await page.mouse.down();
+			await page.mouse.move(start.x - 20, start.y, { steps: 2 });
+			await page.mouse.move(start.x - width / 4, start.y, { steps: 5 });
+			const drag = await look();
+			await page.mouse.up();
+			check('fade: a drag changes the opacity of the selected slide and the next slide', Math.abs(drag.opacity[0] - 0.75) < 0.05 && Math.abs(drag.opacity[1] - 0.25) < 0.05 && drag.left.every((left) => !left), JSON.stringify(drag));
+			await settle('fade');
+
+			const clean = await page.evaluate(() => {
+				const carousel = window.byId('fade'),
+					nodes = carousel.slideNodes();
+				carousel.destroy();
+				return nodes.map((node) => node.getAttribute('style') || '').join('');
+			});
+			check('fade: destroy() removes the styles of the slides', clean === '', clean);
+		}
+
+		{
+			await scrollTo('rewind');
+			const rewind = await page.evaluate(() => {
+				const carousel = window.byId('rewind'),
+					last = carousel.snapProgress().length - 1,
+					result = { first: [carousel.canGoToPrev(), carousel.canGoToNext()] };
+				carousel.goToPrev(true);
+				result.back = carousel.selectedSnap() === last;
+				result.last = [carousel.canGoToPrev(), carousel.canGoToNext()];
+				carousel.goToNext(true);
+				result.forward = carousel.selectedSnap();
+				result.disabled = [...carousel.rootNode().querySelectorAll('.better_button')].some((button) => button.disabled);
+				return result;
+			});
+			check('rewind: a step back from the first snap goes to the last snap, and a step forward from the last snap to the first', rewind.back && rewind.forward === 0 && rewind.first.join() === 'true,true' && rewind.last.join() === 'true,true' && !rewind.disabled, JSON.stringify(rewind));
+
+			const drag = await state('rewind');
+			await page.mouse.move(drag.x, drag.y);
+			await page.mouse.down();
+			await page.mouse.move(drag.x + 300, drag.y, { steps: 6 });
+			await page.mouse.up();
+			await settle('rewind');
+			check('rewind: a drag back from the first snap stays at the first snap', (await state('rewind')).snap === 0);
+		}
+
+	}]
 ];
 
 const start = performance.now();

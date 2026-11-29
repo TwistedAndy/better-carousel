@@ -307,6 +307,13 @@ $better-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 
 	}
 
+	// dotsStyle: 'fraction'. The window has a text such as "3 / 8", and no dots.
+	.#{$better}_dots.#{$better}_dots_fraction {
+		justify-content: center;
+		width: auto;
+		font-variant-numeric: tabular-nums;
+	}
+
 	.#{$better}_vertical {
 
 		// The arrows are bars at the top and the bottom
@@ -374,6 +381,12 @@ $better-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 		.#{$better}_dots_all {
 			height: auto;
 			max-height: 100%;
+		}
+
+		.#{$better}_dots_fraction {
+			width: auto;
+			height: var(--height-button);
+			padding: 0 0.5rem;
 		}
 
 	}

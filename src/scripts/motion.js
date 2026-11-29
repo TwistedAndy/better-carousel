@@ -79,9 +79,11 @@ export function snapDuration(duration, count) {
  * @param {(location: number, rest?: boolean) => void} frame Write a location. With rest, it is the end of a motion.
  * @param {() => void} done Called when a motion ends. A loop motion does not end.
  * @param {((location: number) => void)|null} [tick] Called on each frame of a motion on the compositor, because such a motion runs no script.
+ * @param {((from: number, to: number) => Array<[HTMLElement, Keyframe[]]>)|false} [frames] Get the animations of a motion to a location: an element
+ * and its keyframes for each animation, and one animation or more. Without it, the motion animates the container translate.
  * @returns {{run: Function, loop: Function, retarget: Function, stop: Function, current: Function, shifts: Function}}
  */
-export function animator(element, css, frame, done, tick) {
+export function animator(element, css, frame, done, tick, frames) {
 	let state = null,
 		// The timeline time when the last motion stopped
 		stopped = null;
@@ -123,17 +125,20 @@ export function animator(element, css, frame, done, tick) {
 	}
 
 	function animate(at) {
-		const animation = element.animate([{ translate: css(state.from) }, { translate: css(state.to) }], { duration: state.duration, easing: 'cubic-bezier(' + state.curve + ')', fill: 'forwards' });
+		const list = frames ? frames(state.from, state.to) : [[element, [{ translate: css(state.from) }, { translate: css(state.to) }]]];
 		// A new animation waits for the compositor, and its time stays at its start until then. This gives a smooth start from rest.
 		// A motion that replaces a motion in the same frame, such as on each wheel event of a trackpad, starts at once. Otherwise each
 		// event replaces a motion that did not start yet, and the carousel does not move.
-		if (!at && stopped === document.timeline.currentTime) {
-			animation.startTime = stopped;
-		} else {
-			animation.currentTime = at;
-		}
-		animation.onfinish = finish;
-		state.animations = [animation];
+		state.animations = list.map(([node, keys]) => {
+			const animation = node.animate(keys, { duration: state.duration, easing: 'cubic-bezier(' + state.curve + ')', fill: 'forwards' });
+			if (!at && stopped === document.timeline.currentTime) {
+				animation.startTime = stopped;
+			} else {
+				animation.currentTime = at;
+			}
+			return animation;
+		});
+		state.animations[0].onfinish = finish;
 	}
 
 	/**
@@ -216,7 +221,7 @@ export function animator(element, css, frame, done, tick) {
 				state.to = to;
 				if (state.animations) {
 					const at = time();
-					state.animations[0].cancel();
+					state.animations.forEach((animation) => animation.cancel());
 					animate(at);
 				}
 			}

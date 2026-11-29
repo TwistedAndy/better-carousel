@@ -566,7 +566,8 @@ function autoplay(context) {
  * @returns {object|undefined} The control: play(), stop(), isPlaying(), remove().
  */
 function autoScroll(context) {
-	if (!context.options.autoScroll) {
+	// With the fade option, the slides do not move
+	if (!context.options.autoScroll || context.options.fade) {
 		return;
 	}
 
@@ -1527,9 +1528,11 @@ function snapDuration(duration, count) {
  * @param {(location: number, rest?: boolean) => void} frame Write a location. With rest, it is the end of a motion.
  * @param {() => void} done Called when a motion ends. A loop motion does not end.
  * @param {((location: number) => void)|null} [tick] Called on each frame of a motion on the compositor, because such a motion runs no script.
+ * @param {((from: number, to: number) => Array<[HTMLElement, Keyframe[]]>)|false} [frames] Get the animations of a motion to a location: an element
+ * and its keyframes for each animation, and one animation or more. Without it, the motion animates the container translate.
  * @returns {{run: Function, loop: Function, retarget: Function, stop: Function, current: Function, shifts: Function}}
  */
-function animator(element, css, frame, done, tick) {
+function animator(element, css, frame, done, tick, frames) {
 	let state = null,
 		// The timeline time when the last motion stopped
 		stopped = null;
@@ -1571,17 +1574,20 @@ function animator(element, css, frame, done, tick) {
 	}
 
 	function animate(at) {
-		const animation = element.animate([{ translate: css(state.from) }, { translate: css(state.to) }], { duration: state.duration, easing: 'cubic-bezier(' + state.curve + ')', fill: 'forwards' });
+		const list = frames ? frames(state.from, state.to) : [[element, [{ translate: css(state.from) }, { translate: css(state.to) }]]];
 		// A new animation waits for the compositor, and its time stays at its start until then. This gives a smooth start from rest.
 		// A motion that replaces a motion in the same frame, such as on each wheel event of a trackpad, starts at once. Otherwise each
 		// event replaces a motion that did not start yet, and the carousel does not move.
-		if (!at && stopped === document.timeline.currentTime) {
-			animation.startTime = stopped;
-		} else {
-			animation.currentTime = at;
-		}
-		animation.onfinish = finish;
-		state.animations = [animation];
+		state.animations = list.map(([node, keys]) => {
+			const animation = node.animate(keys, { duration: state.duration, easing: 'cubic-bezier(' + state.curve + ')', fill: 'forwards' });
+			if (!at && stopped === document.timeline.currentTime) {
+				animation.startTime = stopped;
+			} else {
+				animation.currentTime = at;
+			}
+			return animation;
+		});
+		state.animations[0].onfinish = finish;
 	}
 
 	/**
@@ -1664,7 +1670,7 @@ function animator(element, css, frame, done, tick) {
 				state.to = to;
 				if (state.animations) {
 					const at = time();
-					state.animations[0].cancel();
+					state.animations.forEach((animation) => animation.cancel());
 					animate(at);
 				}
 			}
@@ -1699,6 +1705,8 @@ const defaults = {
 	align: 'auto',
 	dir: 'auto',
 	loop: false,
+	rewind: false,
+	fade: false,
 	dragFree: false,
 	dragFriction: 1,
 	containScroll: 'trimSnaps',
@@ -1724,7 +1732,7 @@ const defaults = {
 	arrows: true,
 	dots: true,
 	dotsStyle: 'glide',
-	labels: { carousel: 'Carousel', slide: '%d of %n', prev: 'Previous slide', next: 'Next slide', dot: 'Go to slide %d', play: 'Start the slide show', pause: 'Stop the slide show' },
+	labels: { carousel: 'Carousel', slide: '%d of %n', prev: 'Previous slide', next: 'Next slide', dot: 'Go to slide %d', fraction: '%d / %n', play: 'Start the slide show', pause: 'Stop the slide show' },
 	classes: null,
 	state: '',
 	sync: null,
@@ -1753,6 +1761,7 @@ const names = (prefix) => ({
 	dotsMarker: prefix + '_dots_marker',
 	dotsGlide: prefix + '_dots_glide',
 	dotsAll: prefix + '_dots_all',
+	dotsFraction: prefix + '_dots_fraction',
 	dot: prefix + '_dot',
 	playButton: prefix + '_play',
 	clone: 'clone',
@@ -2087,7 +2096,7 @@ function carousel(element, userOptions, defaults, features) {
 		Object.assign(context, { root, viewport, container, cls, options });
 
 		parts = features.map((feature) => feature(context)).filter(Boolean);
-		motion = animator(container, css, frame, settle, (options.progress || options.offset) && ((at) => track(at, motion.shifts(geo.sign) || written.slides)));
+		motion = animator(container, css, frame, settle, (options.progress || options.offset) && ((at) => track(at, motion.shifts(geo.sign) || written.slides)), options.fade && fades);
 
 		if (options.autoHeight) {
 			addClass(root, cls.autoHeight);
@@ -2276,6 +2285,8 @@ function carousel(element, userOptions, defaults, features) {
 	function clean(node) {
 		setStyle(node, 'translate', '');
 		setStyle(node, '--better-offset', '');
+		setStyle(node, 'opacity', '');
+		setStyle(node, 'visibility', '');
 		setClass(node, cls.selected, false);
 		setClass(node, cls.inView, false);
 		cleanStyle(node);
@@ -2348,7 +2359,7 @@ function carousel(element, userOptions, defaults, features) {
 		lastWindow = options.loop && options.clones === 'fill' ? windowSize(layout.axis) : 0;
 
 		// The translate values that show now: the written values, or the values of a motion
-		const rects = readRects(viewport, nodes, layout, at === null ? written : { axis: written.axis, container: sign * at, slides: motion.shifts(sign) || written.slides }, lastWindow),
+		const rects = readRects(viewport, nodes, layout, at === null ? written : { axis: written.axis, container: options.fade ? 0 : sign * at, slides: motion.shifts(sign) || written.slides }, lastWindow),
 			values = [layout.axis, layout.rtl, typeof layout.align === 'string' && layout.align, rects.view, rects.gap, rects.area.start, rects.area.size, ...rects.slides.flatMap((slide) => [slide.start, slide.end, slide.cross])];
 
 		// A change of less than 0.5 px is not a change. During a motion, the rects have small errors, because the browser and bezier() round the easing differently.
@@ -2455,13 +2466,13 @@ function carousel(element, userOptions, defaults, features) {
 		setClass(root, cls.fit, geo.fit);
 		// A touch can scroll the page across the axis. At the first or the last snap of a vertical carousel, it can also scroll the page up
 		// or down. Safari has no pan-up and pan-down, so there the carousel keeps the touch.
-		const first = !can(-1),
-			last = !can(1),
+		const first = !can(-1, true),
+			last = !can(1, true),
 			edge = !x && (first || last) && (directional ??= CSS.supports('touch-action', 'pan-up')) ? (first && last ? 'pan-y ' : first ? 'pan-up ' : 'pan-down ') : '',
 			touch = geo.fit ? '' : x ? 'pan-y pinch-zoom' : 'pan-x ' + edge + 'pinch-zoom';
 		setStyle(viewport, 'touch-action', touch);
 		setStyle(viewport, '--better-touch', touch);
-		setStyle(container, 'will-change', geo.fit ? '' : 'translate');
+		setStyle(container, 'will-change', geo.fit || options.fade ? '' : 'translate');
 
 		if (!keep) {
 			write(geo.fit ? 0 : location, rest);
@@ -2520,9 +2531,18 @@ function carousel(element, userOptions, defaults, features) {
 			written = { axis: geo.axis, container: 0, slides: [] };
 		}
 
-		written.container = screen(value);
+		written.container = options.fade ? 0 : screen(value);
 		setStyle(container, 'translate', translate(written.container));
 		place(value, value, rest);
+
+		if (options.fade) {
+			nodes.forEach((node, index) => {
+				const shown = opacity(index, value);
+				setStyle(node, 'opacity', shown);
+				setStyle(node, 'visibility', shown ? '' : 'hidden');
+			});
+		}
+
 		track(value, written.slides);
 	}
 
@@ -2554,7 +2574,7 @@ function carousel(element, userOptions, defaults, features) {
 				const box = geo.slides[index],
 					size = box.end - box.start,
 					// The slide start on the screen, and its distance from its snap position
-					start = box.start + geo.sign * (shifts[index] || 0) + at,
+					start = box.start + geo.sign * (!options.fade && shifts[index] || 0) + at,
 					delta = start - alignOffset(geo.align, geo.view, size, index),
 					// A hidden slide has no size, and with no gap, it has no offset
 					offset = size + geo.gap ? delta / (size + geo.gap) : 0;
@@ -2579,22 +2599,56 @@ function carousel(element, userOptions, defaults, features) {
 	}
 
 	/**
-	 * Write the loop shift of each slide for a motion from one location to another.
+	 * Get the opacity of a slide at a location, for the fade option: 1 at its snap position, and 0 at one slide or more from it.
+	 *
+	 * @param {number} index The index of the slide or the clone.
+	 * @param {number} value The location.
+	 * @returns {number}
+	 */
+	function opacity(index, value) {
+		const slide = geo.slides[index],
+			size = slide.end - slide.start;
+		return slide.hidden ? 0 : round(1e3 * clamp(1 - abs(distance(slide.start + value, alignOffset(geo.align, geo.view, size, index), geo.period)) / (size + geo.gap), 0, 1)) / 1e3;
+	}
+
+	/**
+	 * Get the animations of a motion with the fade option: the opacity of each slide that shows at the start or at the end.
+	 * A slide between them does not show, so a motion across more than one snap fades directly to its last slide.
+	 *
+	 * @param {number} from
+	 * @param {number} to
+	 * @returns {Array<[HTMLElement, Keyframe[]]>}
+	 */
+	function fades(from, to) {
+		return nodes.flatMap((node, index) => {
+			const start = opacity(index, from),
+				end = opacity(index, to);
+			if (!start && !end) {
+				return [];
+			}
+			setStyle(node, 'visibility', '');
+			return [[node, [{ opacity: start }, { opacity: end }]]];
+		});
+	}
+
+	/**
+	 * Write the translate of each slide for a motion from one location to another: the loop shift, or with the fade option,
+	 * the shift that puts the slide at its snap position, so that all slides are at the same place.
 	 *
 	 * @param {number} from
 	 * @param {number} to
 	 * @param {boolean} [rest] At the end of a motion: keep the place of the slides that are not in view.
 	 */
 	function place(from, to, rest) {
-		const list = geo.period ? placement(geo.slides, from, to, geo.area.size, geo.period, geo.area.start) : [],
+		const list = geo.period && !options.fade ? placement(geo.slides, from, to, geo.area.size, geo.period, geo.area.start) : [],
 			start = geo.area.start - to,
 			end = start + geo.area.size,
 			lazy = rest && list.length && !options.progress && !options.offset;
 
 		nodes.forEach((node, index) => {
-			const value = list.length ? screen(list[index] * geo.period) : 0,
-				slide = geo.slides[index],
-				shift = list[index] * geo.period;
+			const slide = geo.slides[index],
+				shift = list[index] * geo.period,
+				value = options.fade ? screen(alignOffset(geo.align, geo.view, slide.end - slide.start, index) - slide.start) : list.length ? screen(shift) : 0;
 			// At the end of a motion, a slide that is not in view at its new place keeps its place: the next motion, drag or jump moves it.
 			// Then the end of a motion moves no slide, and the browser does not paint the slides again. A slide that is in view
 			// at its old place has the same new place, because the loop period is longer than the view and the largest slide.
@@ -2618,10 +2672,12 @@ function carousel(element, userOptions, defaults, features) {
 	 * Find if the carousel can go one snap in a direction.
 	 *
 	 * @param {number} direction 1 or -1.
+	 * @param {boolean} [real] Without the rewind option: only a snap that is next to the selected snap counts.
 	 * @returns {boolean}
 	 */
-	function can(direction) {
-		return !!geo && !geo.fit && (!!geo.period || (direction > 0 ? selected < geo.snaps.length - 1 : selected > 0));
+	function can(direction, real) {
+		const count = geo?.snaps.length;
+		return !!geo && !geo.fit && (!!geo.period || (!real && options.rewind && count > 1) || (direction > 0 ? selected < count - 1 : selected > 0));
 	}
 
 	/**
@@ -2638,7 +2694,8 @@ function carousel(element, userOptions, defaults, features) {
 		if (!geo) {
 			go(selected + direction, instant);
 		} else if (can(direction)) {
-			step(selected, direction, instant);
+			// With the rewind option, a step from the last snap goes to the first snap, and a step from the first snap to the last
+			go(snapIndex(selected + direction, geo.snaps.length, geo.period || options.rewind), instant, -1, direction);
 		}
 	}
 
@@ -2697,7 +2754,7 @@ function carousel(element, userOptions, defaults, features) {
 		if (jump) {
 			render();
 		} else {
-			const raf = events.has('scroll') || !!geo.period && !pathFits(geo.slides, from, target, geo.area.size, geo.period);
+			const raf = !options.fade && (events.has('scroll') || !!geo.period && !pathFits(geo.slides, from, target, geo.area.size, geo.period));
 			render(true);
 			if (!raf) {
 				place(from, target);
@@ -3430,12 +3487,14 @@ function nav(context) {
 		// The class of each dot
 		marks = [],
 		// dotsStyle: 'zoom': a window of 5 dots, with a track that slides in it and a marker of the selected dot. 'glide': the zoom, and the marker
-		// stretches on its way. 'all': all dots, directly in the window, and the selected dot gets a class.
+		// stretches on its way. 'all': all dots, directly in the window, and the selected dot gets a class. 'fraction': no dots, and the window
+		// has a text such as "3 / 8".
 		style = options.dotsStyle,
-		zoom = style !== 'all',
+		fraction = style === 'fraction',
+		zoom = !fraction && style !== 'all',
 		glide = style === 'glide',
 		reduced = glide && matchMedia('(prefers-reduced-motion: reduce)'),
-		list = box && create('div', cls.dots + (zoom ? (glide ? ' ' + cls.dotsGlide : '') : ' ' + cls.dotsAll)),
+		list = box && create('div', cls.dots + (fraction ? ' ' + cls.dotsFraction : zoom ? (glide ? ' ' + cls.dotsGlide : '') : ' ' + cls.dotsAll)),
 		track = list && (zoom ? create('div', cls.dotsTrack) : list),
 		marker = list && zoom && create('span', cls.dotsMarker);
 
@@ -3501,7 +3560,11 @@ function nav(context) {
 			marks.length = dots.length;
 		}
 
-		while (dots.length < count) {
+		if (fraction) {
+			list.textContent = labels.fraction.replace('%d', selected + 1).replace('%n', count);
+		}
+
+		while (!fraction && dots.length < count) {
 			const index = dots.length,
 				dot = createButton(cls.dot, context.container, labels.dot.replace('%d', index + 1), () => api.goToSnap(index));
 			dots.push(dot);

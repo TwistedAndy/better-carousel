@@ -241,7 +241,8 @@ export function autoplay(context) {
  * @returns {object|undefined} The control: play(), stop(), isPlaying(), remove().
  */
 export function autoScroll(context) {
-	if (!context.options.autoScroll) {
+	// With the fade option, the slides do not move
+	if (!context.options.autoScroll || context.options.fade) {
 		return;
 	}
 

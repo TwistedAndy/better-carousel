@@ -1474,6 +1474,12 @@ pre {
   background: var(--button-base, #222);
 }
 
+.better_dots.better_dots_fraction {
+  justify-content: center;
+  width: auto;
+  font-variant-numeric: tabular-nums;
+}
+
 .better_vertical .better_prev,
 .better_vertical .better_next {
   top: auto;
@@ -1525,6 +1531,11 @@ pre {
 .better_vertical .better_dots_all {
   height: auto;
   max-height: 100%;
+}
+.better_vertical .better_dots_fraction {
+  width: auto;
+  height: var(--height-button);
+  padding: 0 0.5rem;
 }
 
 .demo_classes .embla {
@@ -1741,6 +1752,11 @@ pre {
   height: 0.875rem;
   background: var(--button-base, #222);
 }
+.demo_classes .embla_dots.embla_dots_fraction {
+  justify-content: center;
+  width: auto;
+  font-variant-numeric: tabular-nums;
+}
 .demo_classes .embla_vertical .embla_prev,
 .demo_classes .embla_vertical .embla_next {
   top: auto;
@@ -1792,6 +1808,11 @@ pre {
 .demo_classes .embla_vertical .embla_dots_all {
   height: auto;
   max-height: 100%;
+}
+.demo_classes .embla_vertical .embla_dots_fraction {
+  width: auto;
+  height: var(--height-button);
+  padding: 0 0.5rem;
 }
 
 .items.is_center {

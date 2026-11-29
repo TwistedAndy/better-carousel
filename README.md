@@ -4,7 +4,7 @@
 
 <p>A small, fast and accessible JavaScript carousel.<br />Your grid of cards becomes a carousel with the same HTML and CSS.<br />The motion runs on the compositor, also on slow phones.</p>
 
-[![Gzip size](https://flat.badgen.net/static/gzip/13.6%20KB/green)](dist/better-carousel.min.js)
+[![Gzip size](https://flat.badgen.net/static/gzip/13.9%20KB/green)](dist/better-carousel.min.js)
 [![MIT license](https://flat.badgen.net/static/license/MIT/purple)](LICENSE)
 [![No dependencies](https://flat.badgen.net/static/dependencies/0/blue)](package.json)
 
@@ -16,9 +16,10 @@
 
 - **Your HTML and CSS** - No special classes or markup. Your CSS sets the layout.
 - **Smooth on slow phones** - The browser animates the slides, not JavaScript.
-- **Small** - <!-- generated:gzip -->13.6 KB<!-- /generated --> gzip with all features.
+- **Small** - <!-- generated:gzip -->13.9 KB<!-- /generated --> gzip with all features.
 - **Accessible** - WCAG 2.1 AA, with keyboard and screen reader support.
 - **Loop** - It moves the original slides, with clones only when needed.
+- **Fade** - The slides change through their opacity, also during a drag.
 - **Vertical, grid and right-to-left** - Your CSS sets them.
 - **Lazy start** - A carousel starts when it comes near the screen.
 
@@ -405,6 +406,8 @@ BetterCarousel(element, {
 | `align` | `'start'`, `'center'`, `'end'`, `'auto'`, `function` | `'auto'` | The position of the selected snap in the viewport. A function gets `(viewSize, snapSize, index)` and returns the offset in px. With `'auto'`, `justify-content` sets the alignment. ([example](https://twistedandy.github.io/better-carousel/#center)) |
 | `dir` | `'ltr'`, `'rtl'`, `'auto'` | `'auto'` | The text direction. With `'auto'`, the CSS `direction` sets it. With `'ltr'` or `'rtl'`, or with a right-to-left container, the root gets the `dir` attribute if it has none. ([example](https://twistedandy.github.io/better-carousel/#rtl)) |
 | `loop` | `boolean` | `false` | The first slide comes after the last slide. ([example](https://twistedandy.github.io/better-carousel/#loop)) |
+| `rewind` | `boolean` | `false` | Without the loop: a step forward from the last snap goes to the first snap, and a step back from the first snap goes to the last snap. The arrows, the arrow keys, `goToNext()` and `goToPrev()` make such a step. A drag does not. ([example](https://twistedandy.github.io/better-carousel/#rewind)) |
+| `fade` | `boolean` | `false` | The slides do not move: all slides are at the same place, and the opacity shows the selected slide. See [fade](#fade). ([example](#fade)) |
 | `clones` | `'auto'`, `'fill'`, `false` | `'auto'` | `'auto'`: add clones only if the loop needs them. `'fill'`: add clones that fill the window. `false`: add no clones. ([example](https://twistedandy.github.io/better-carousel/#clones)) |
 | `dragFree` | `boolean`, `'snap'` | `false` | `true`: glide after a drag and stop at any position. `'snap'`: glide and stop at the nearest snap. ([example](https://twistedandy.github.io/better-carousel/#free)) |
 | `dragFriction` | `number` | `1` | The length of the glide after a fast drag: the glide distance is divided by this number. `2`: half the distance. `0.5`: 2 times the distance. It also changes how many snaps a flick moves. The value must be more than 0. ([example](https://twistedandy.github.io/better-carousel/#free)) |
@@ -430,8 +433,8 @@ BetterCarousel(element, {
 | `wrapper` | `boolean` | `true` | Add the root and the viewport if the page does not have them. ([example](https://twistedandy.github.io/better-carousel/#options-usage)) |
 | `arrows` | `boolean`, `Element`, `string` | `true` | Add the arrows to the root. `false`: no arrows. An element or a selector: add the arrows to that element. ([example](https://twistedandy.github.io/better-carousel/#heading)) |
 | `dots` | `boolean`, `Element`, `string` | `true` | Add the dots. The values are the same as for `arrows`. ([example](https://twistedandy.github.io/better-carousel/#heading)) |
-| `dotsStyle` | `'zoom'`, `'glide'`, `'all'` | `'glide'` | The style of the dots. `'zoom'`: a window of 5 dots that slides, with smaller dots at the ends. `'glide'`: the zoom, and the marker of the selected dot stretches on its way. `'all'`: all dots with the same size, and the selected dot is larger and has another color. ([example](https://twistedandy.github.io/better-carousel/#dots)) |
-| `labels` | `object` | English | The texts for screen readers: `carousel`, `slide` (`'%d of %n'`), `prev`, `next`, `dot` (`'Go to slide %d'`), `play`, `pause`. `%d` is the slide number, and `%n` is the number of slides. An empty text adds no name. ([example](#accessibility)) |
+| `dotsStyle` | `'zoom'`, `'glide'`, `'all'`, `'fraction'` | `'glide'` | The style of the dots. `'zoom'`: a window of 5 dots that slides, with smaller dots at the ends. `'glide'`: the zoom, and the marker of the selected dot stretches on its way. `'all'`: all dots with the same size, and the selected dot is larger and has another color. `'fraction'`: no dots, and a text such as "3 / 8". ([example](https://twistedandy.github.io/better-carousel/#dots)) |
+| `labels` | `object` | English | The texts for screen readers: `carousel`, `slide` (`'%d of %n'`), `prev`, `next`, `dot` (`'Go to slide %d'`), `play`, `pause`. `%d` is the slide number, and `%n` is the number of slides. An empty text adds no name. `fraction` (`'%d / %n'`) is the text that shows with `dotsStyle: 'fraction'`. ([example](#accessibility)) |
 | `classes` | `string`, `object` | `null` | A class prefix such as `'embla'`, or an object with the names to change. The [Classes](#classes) table gives all names. ([example](https://twistedandy.github.io/better-carousel/#embla)) |
 | `state` | `string` | `''` | The prefix of the state classes, such as `'is_'`. ([example](https://twistedandy.github.io/better-carousel/#embla)) |
 | `sync` | carousel, `Element`, `string` | `null` | Another carousel, its container or a selector. This carousel follows the selected slide of the other carousel. A click on a slide selects it in the other carousel. ([example](https://twistedandy.github.io/better-carousel/#product)) |
@@ -461,7 +464,7 @@ BetterCarousel(element, {
     stopOnInteraction: true,   // A drag, an arrow or a dot stops the autoplay
     pauseOnHover: false,       // Pause while the mouse is on the carousel
     pauseOnFocus: true,        // Pause while the keyboard focus is in the carousel
-    stopOnLastSnap: false,     // Stop at the last snap, if loop is false
+    stopOnLastSnap: false,     // Stop at the last snap, if loop and rewind are false
     playOnInit: true,
     instant: false,            // Jump to the next slide with no motion
     timer: null,               // A function that shows the time to the next slide
@@ -485,6 +488,20 @@ BetterCarousel(element, {
 ```
 
 An animation of `scale`, `translate` or `opacity` runs on the compositor: no script runs for each frame.
+
+### fade
+
+With `fade: true`, the slides do not move. The carousel puts all slides at the place of the selected slide, and it shows the selected slide through its opacity. A drag and the wheel change the opacity of two slides. A motion across more than one snap fades directly to its last slide.
+
+```html
+<div class="items carousel" data-carousel='{"fade":true,"loop":true}'>...</div>
+```
+
+- Each slide must fill the viewport, and each snap must have one slide.
+- A slide that does not show has `visibility: hidden`. The keyboard and the screen reader do not find it.
+- The motion is one opacity animation for each slide that shows, on the compositor.
+- The `autoScroll` option does not apply. The `scroll` event does not occur during a motion.
+- If a press stops a motion across more than one snap, the slides between its two ends show.
 
 ### autoScroll
 
@@ -616,7 +633,7 @@ In loop mode, the progress goes from 1 back to 0. The auto scroll is a motion th
 | `goToSnap(index, instant)` | - | Go to a snap. `index` is a snap index. With `instant` set to `true`, jump with no motion. |
 | `goToNext(instant)`, `goToPrev(instant)` | - | Go to the next or the previous snap. |
 | `goToSlide(index, instant)` | - | Go to the snap that shows a slide. `index` is a slide index. This slide becomes the selected slide. |
-| `canGoToNext()`, `canGoToPrev()` | `boolean` | `true` if a next or a previous snap exists. In a loop, `true` if not all slides fit. |
+| `canGoToNext()`, `canGoToPrev()` | `boolean` | `true` if a next or a previous snap exists. In a loop or with `rewind`, `true` if not all slides fit. |
 | `selectedSnap()`, `previousSnap()` | `number` | The index of the selected snap, or of the snap before it. |
 | `selectedSlide()` | `number` | The index of the selected slide. With `sync`, the slide that is selected in the other carousel. |
 | `snapOfSlide(index)` | `number` | The index of the snap that shows a slide. |
@@ -729,7 +746,7 @@ These are the default class names. A prefix in `classes` changes the first part 
 | `better_button`, `better_prev`, `better_next`, `better_play` | The buttons |
 | `better_dots`, `better_dot` | The window of the dots, and the dots |
 | `better_dots_track`, `better_dots_marker` | With `dotsStyle: 'zoom'` and `'glide'`: the row of the dots that slides in the window, and the marker of the selected dot |
-| `better_dots_glide`, `better_dots_all` | On the window of the dots, with `dotsStyle: 'glide'` and `'all'` |
+| `better_dots_glide`, `better_dots_all`, `better_dots_fraction` | On the window of the dots, with `dotsStyle: 'glide'`, `'all'` and `'fraction'` |
 | `selected` | The selected slide |
 | `clone` | A clone of a slide |
 | `dragging` | On the root, during a drag |
@@ -781,9 +798,9 @@ The library is made for slow phones. A motion runs on the compositor, and a caro
 <!-- generated:sizes -->
 | File | Minified | Gzip | Brotli |
 | --- | --- | --- | --- |
-| `better-carousel.min.js` | 33.2 KB | 13.6 KB | 12.5 KB |
-| `better-carousel.css` | 5.4 KB | 1.5 KB | 1.3 KB |
-| Total | 38.6 KB | 15.1 KB | 13.8 KB |
+| `better-carousel.min.js` | 34.0 KB | 13.9 KB | 12.7 KB |
+| `better-carousel.css` | 5.6 KB | 1.5 KB | 1.3 KB |
+| Total | 39.6 KB | 15.5 KB | 14.1 KB |
 <!-- /generated -->
 
 - A motion is a Web Animations API animation of `translate`. No script runs on each frame.
@@ -874,7 +891,10 @@ Load: the main-thread time and the Total Blocking Time of a page with 10 carouse
 | Arrow keys | yes | module | no | yes |
 | Names for screen readers | yes | module | no | no |
 | Start only when near the screen | yes | no | no | no |
-| Fade and other effects | no | modules (fade, cube, flip, coverflow, cards, creative) | plugin (fade) | no |
+| Fade | yes | module | plugin | no |
+| Rewind | yes | yes | no | yes |
+| Slide counter | yes | module | no | no |
+| Cube, flip, coverflow and cards effects | no | modules | no | no |
 | TypeScript types | yes | yes | yes | separate package |
 
 ## Files

@@ -25,12 +25,14 @@ export function nav(context) {
 		// The class of each dot
 		marks = [],
 		// dotsStyle: 'zoom': a window of 5 dots, with a track that slides in it and a marker of the selected dot. 'glide': the zoom, and the marker
-		// stretches on its way. 'all': all dots, directly in the window, and the selected dot gets a class.
+		// stretches on its way. 'all': all dots, directly in the window, and the selected dot gets a class. 'fraction': no dots, and the window
+		// has a text such as "3 / 8".
 		style = options.dotsStyle,
-		zoom = style !== 'all',
+		fraction = style === 'fraction',
+		zoom = !fraction && style !== 'all',
 		glide = style === 'glide',
 		reduced = glide && matchMedia('(prefers-reduced-motion: reduce)'),
-		list = box && create('div', cls.dots + (zoom ? (glide ? ' ' + cls.dotsGlide : '') : ' ' + cls.dotsAll)),
+		list = box && create('div', cls.dots + (fraction ? ' ' + cls.dotsFraction : zoom ? (glide ? ' ' + cls.dotsGlide : '') : ' ' + cls.dotsAll)),
 		track = list && (zoom ? create('div', cls.dotsTrack) : list),
 		marker = list && zoom && create('span', cls.dotsMarker);
 
@@ -96,7 +98,11 @@ export function nav(context) {
 			marks.length = dots.length;
 		}
 
-		while (dots.length < count) {
+		if (fraction) {
+			list.textContent = labels.fraction.replace('%d', selected + 1).replace('%n', count);
+		}
+
+		while (!fraction && dots.length < count) {
 			const index = dots.length,
 				dot = createButton(cls.dot, context.container, labels.dot.replace('%d', index + 1), () => api.goToSnap(index));
 			dots.push(dot);
