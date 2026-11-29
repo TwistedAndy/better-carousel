@@ -195,7 +195,7 @@ export interface Options {
 	arrows?: boolean | Element | string;
 	/** Add the dots. The values are the same as for `arrows`. @default true @see {@link https://twistedandy.github.io/better-carousel/#heading | example} */
 	dots?: boolean | Element | string;
-	/** The style of the dots. `'zoom'`: a window of 5 dots that slides, with smaller dots at the ends. `'glide'`: the zoom, and the marker of the selected dot stretches on its way. `'all'`: all dots with the same size, and the selected dot has another color. @default 'glide' @see {@link https://twistedandy.github.io/better-carousel/#dots | example} */
+	/** The style of the dots. `'zoom'`: a window of 5 dots that slides, with smaller dots at the ends. `'glide'`: the zoom, and the marker of the selected dot stretches on its way. `'all'`: all dots with the same size, and the selected dot is larger and has another color. @default 'glide' @see {@link https://twistedandy.github.io/better-carousel/#dots | example} */
 	dotsStyle?: 'zoom' | 'glide' | 'all';
 	/** The texts for screen readers: `carousel`, `slide` (`'%d of %n'`), `prev`, `next`, `dot` (`'Go to slide %d'`), `play`, `pause`. `%d` is the slide number, and `%n` is the number of slides. An empty text adds no name. @see {@link https://twistedandy.github.io/better-carousel/#accessibility | example} */
 	labels?: Labels;

@@ -4,7 +4,7 @@
 
 <p>A small, fast and accessible JavaScript carousel.<br />Your grid of cards becomes a carousel with the same HTML and CSS.<br />The motion runs on the compositor, also on slow phones.</p>
 
-[![Gzip size](https://flat.badgen.net/static/gzip/13.5%20KB/green)](dist/better-carousel.min.js)
+[![Gzip size](https://flat.badgen.net/static/gzip/13.6%20KB/green)](dist/better-carousel.min.js)
 [![MIT license](https://flat.badgen.net/static/license/MIT/purple)](LICENSE)
 [![No dependencies](https://flat.badgen.net/static/dependencies/0/blue)](package.json)
 
@@ -16,7 +16,7 @@
 
 - **Your HTML and CSS** - No special classes or markup. Your CSS sets the layout.
 - **Smooth on slow phones** - The browser animates the slides, not JavaScript.
-- **Small** - <!-- generated:gzip -->13.5 KB<!-- /generated --> gzip with all features.
+- **Small** - <!-- generated:gzip -->13.6 KB<!-- /generated --> gzip with all features.
 - **Accessible** - WCAG 2.1 AA, with keyboard and screen reader support.
 - **Loop** - It moves the original slides, with clones only when needed.
 - **Vertical, grid and right-to-left** - Your CSS sets them.
@@ -430,7 +430,7 @@ BetterCarousel(element, {
 | `wrapper` | `boolean` | `true` | Add the root and the viewport if the page does not have them. ([example](https://twistedandy.github.io/better-carousel/#options-usage)) |
 | `arrows` | `boolean`, `Element`, `string` | `true` | Add the arrows to the root. `false`: no arrows. An element or a selector: add the arrows to that element. ([example](https://twistedandy.github.io/better-carousel/#heading)) |
 | `dots` | `boolean`, `Element`, `string` | `true` | Add the dots. The values are the same as for `arrows`. ([example](https://twistedandy.github.io/better-carousel/#heading)) |
-| `dotsStyle` | `'zoom'`, `'glide'`, `'all'` | `'glide'` | The style of the dots. `'zoom'`: a window of 5 dots that slides, with smaller dots at the ends. `'glide'`: the zoom, and the marker of the selected dot stretches on its way. `'all'`: all dots with the same size, and the selected dot has another color. ([example](https://twistedandy.github.io/better-carousel/#dots)) |
+| `dotsStyle` | `'zoom'`, `'glide'`, `'all'` | `'glide'` | The style of the dots. `'zoom'`: a window of 5 dots that slides, with smaller dots at the ends. `'glide'`: the zoom, and the marker of the selected dot stretches on its way. `'all'`: all dots with the same size, and the selected dot is larger and has another color. ([example](https://twistedandy.github.io/better-carousel/#dots)) |
 | `labels` | `object` | English | The texts for screen readers: `carousel`, `slide` (`'%d of %n'`), `prev`, `next`, `dot` (`'Go to slide %d'`), `play`, `pause`. `%d` is the slide number, and `%n` is the number of slides. An empty text adds no name. ([example](#accessibility)) |
 | `classes` | `string`, `object` | `null` | A class prefix such as `'embla'`, or an object with the names to change. The [Classes](#classes) table gives all names. ([example](https://twistedandy.github.io/better-carousel/#embla)) |
 | `state` | `string` | `''` | The prefix of the state classes, such as `'is_'`. ([example](https://twistedandy.github.io/better-carousel/#embla)) |
@@ -513,7 +513,7 @@ The `sync` option links two carousels, for example a gallery and its thumbnails:
 2. Use buttons for the thumbnails, so that the keyboard can select them.
 3. Set `sync` on the thumbnails carousel.
 
-The thumbnails follow the main gallery, and a click on a thumbnail selects its photo. A drag moves only the thumbnails. The thumbnail of the selected photo gets the `selected` class. In this example, the `arrows` option puts the arrows of the main gallery next to the thumbnails.
+The thumbnails follow the main gallery, and a click on a thumbnail selects its photo. A drag moves only the thumbnails. The thumbnail of the selected photo gets the `selected` class and `aria-current`. In this example, the `arrows` option puts the arrows of the main gallery next to the thumbnails.
 
 ```html
 <div class="items carousel gallery_main" data-carousel='{"dots":false,"arrows":".gallery_nav"}'>...</div>
@@ -749,10 +749,11 @@ BetterCarousel(element, { classes: { selected: 'snapped' } })
 
 The carousel follows the carousel pattern of the WAI-ARIA Authoring Practices and WCAG 2.1 AA.
 
-- The root is a region with the name "Carousel". Each slide has a name such as "2 of 8". A slide that is an `article` or a list item keeps its own role.
-- The arrows and the dots are buttons with names. A screen reader reads each new slide (`aria-live`), but not during the autoplay.
+- The root is a region with the name "Carousel". Each slide has a name such as "2 of 8". A slide that is an `article` or a list item keeps its own role. A slide that is a different element, such as an image, keeps its own name.
+- The arrows and the dots are buttons with names. The container is a live region (`aria-live`): a screen reader reads the content that changes in a slide, but not during the autoplay. It does not read each new slide, because all slides stay in the page for the screen reader.
 - Tab moves the focus through the links and the fields in the slides. The carousel moves to show the focused element.
 - While the focus is in the carousel, the arrow keys go to the previous and the next slide. To turn them off, set `keys: false`.
+- With `arrows: false` and `dots: false`, add your own buttons for the keyboard ([example](https://twistedandy.github.io/better-carousel/#custom)). Without them, a carousel with no links or fields in its slides cannot get the focus.
 - Clones are `inert` and hidden from screen readers. A click on a link or a button in a clone goes to the same element in its slide. The form fields in clones have no name, so the form sends only the fields of the slides.
 - The autoplay and the auto scroll have a play and pause button (WCAG 2.2.2). The keyboard focus pauses them. If the user prefers reduced motion, they do not start.
 - A drag across the axis scrolls the page. A link opens on a click, but not after a drag or after a press that stopped a motion.
@@ -780,9 +781,9 @@ The library is made for slow phones. A motion runs on the compositor, and a caro
 <!-- generated:sizes -->
 | File | Minified | Gzip | Brotli |
 | --- | --- | --- | --- |
-| `better-carousel.min.js` | 32.9 KB | 13.5 KB | 12.4 KB |
+| `better-carousel.min.js` | 33.2 KB | 13.6 KB | 12.5 KB |
 | `better-carousel.css` | 5.4 KB | 1.5 KB | 1.3 KB |
-| Total | 38.3 KB | 15.0 KB | 13.6 KB |
+| Total | 38.6 KB | 15.1 KB | 13.8 KB |
 <!-- /generated -->
 
 - A motion is a Web Animations API animation of `translate`. No script runs on each frame.

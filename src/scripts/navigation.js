@@ -59,6 +59,8 @@ export function nav(context) {
 			count = fit ? 0 : context.geo().logical.length,
 			selected = api.selectedSnap();
 
+		let other;
+
 		buttons.forEach((item, index) => {
 			if (fit) {
 				item.remove();
@@ -69,10 +71,16 @@ export function nav(context) {
 				}
 				const disabled = !(index ? api.canGoToNext() : api.canGoToPrev());
 				if (item.disabled !== disabled) {
+					if (disabled && item.matches(':focus')) {
+						other = buttons[1 - index];
+					}
 					item.disabled = disabled;
 				}
 			}
 		});
+
+		// A disabled arrow loses the focus. The other arrow gets it.
+		other?.focus();
 
 		if (!list) {
 			return;
@@ -150,7 +158,9 @@ export function sync(context) {
 	const { api, container } = context,
 		target = context.options.sync;
 
-	let other = null;
+	let other = null,
+		// The slide with aria-current
+		current = null;
 
 	if (!target) {
 		return;
@@ -158,7 +168,13 @@ export function sync(context) {
 
 	// Show the slide that the other carousel selects
 	function show(instant) {
-		const index = other.selectedSlide();
+		const index = other.selectedSlide(),
+			node = api.slideNodes()[index];
+		if (current !== node) {
+			current?.removeAttribute('aria-current');
+			node?.setAttribute('aria-current', 'true');
+			current = node;
+		}
 		context.follow(index);
 		api.goToSlide(index, instant === true);
 	}
@@ -191,6 +207,7 @@ export function sync(context) {
 	return {
 		remove() {
 			other?.off('select', show);
+			current?.removeAttribute('aria-current');
 			listen();
 		}
 	};

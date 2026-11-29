@@ -462,3 +462,8 @@
 	clip-path: inset(50%);
 	white-space: nowrap;
 }
+
+// The focus ring on a dark section. After the carousel styles, to come first.
+.is_dark :focus-visible {
+	outline-color: var(--theme-white);
+}

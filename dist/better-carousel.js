@@ -238,6 +238,9 @@ const controls = 'a[href],button,input,select,textarea,[tabindex],[role]';
 // The slides that can get the "group" role. An element with its own role, such as an article or a list item, does not permit "group".
 const generic = 'div,span,section';
 
+// The slides that get the slide name. A different element, such as an image, keeps its own name.
+const named = generic + ',article,li';
+
 // The elements that never show, so they are not slides
 const skipped = new Set(['template', 'script', 'style']);
 
@@ -311,7 +314,7 @@ function copyContent(clone, node) {
  */
 function labelSlides(slides, text) {
 	slides.forEach((node, index) => {
-		if (!node.matches(controls) || marked.get(node)?.has('role')) {
+		if (node.matches(named) && (!node.matches(controls) || marked.get(node)?.has('role'))) {
 			if (node.matches(generic)) {
 				own(node, 'role', 'group');
 			}
@@ -3461,6 +3464,8 @@ function nav(context) {
 			count = fit ? 0 : context.geo().logical.length,
 			selected = api.selectedSnap();
 
+		let other;
+
 		buttons.forEach((item, index) => {
 			if (fit) {
 				item.remove();
@@ -3471,10 +3476,16 @@ function nav(context) {
 				}
 				const disabled = !(index ? api.canGoToNext() : api.canGoToPrev());
 				if (item.disabled !== disabled) {
+					if (disabled && item.matches(':focus')) {
+						other = buttons[1 - index];
+					}
 					item.disabled = disabled;
 				}
 			}
 		});
+
+		// A disabled arrow loses the focus. The other arrow gets it.
+		other?.focus();
 
 		if (!list) {
 			return;
@@ -3552,7 +3563,9 @@ function sync(context) {
 	const { api, container } = context,
 		target = context.options.sync;
 
-	let other = null;
+	let other = null,
+		// The slide with aria-current
+		current = null;
 
 	if (!target) {
 		return;
@@ -3560,7 +3573,13 @@ function sync(context) {
 
 	// Show the slide that the other carousel selects
 	function show(instant) {
-		const index = other.selectedSlide();
+		const index = other.selectedSlide(),
+			node = api.slideNodes()[index];
+		if (current !== node) {
+			current?.removeAttribute('aria-current');
+			node?.setAttribute('aria-current', 'true');
+			current = node;
+		}
 		context.follow(index);
 		api.goToSlide(index, instant === true);
 	}
@@ -3593,6 +3612,7 @@ function sync(context) {
 	return {
 		remove() {
 			other?.off('select', show);
+			current?.removeAttribute('aria-current');
 			listen();
 		}
 	};

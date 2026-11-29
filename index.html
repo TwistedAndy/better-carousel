@@ -20,7 +20,7 @@
 		</nav>
 		<div class="meta">
 			<span class="version"><!-- generated:version -->v1.1.8<!-- /generated --></span>
-			<a class="link" href="https://github.com/TwistedAndy/better-carousel" aria-label="GitHub repository"><span>TwistedAndy/better-carousel</span></a>
+			<a class="link" href="https://github.com/TwistedAndy/better-carousel" aria-label="TwistedAndy/better-carousel on GitHub"><span>TwistedAndy/better-carousel</span></a>
 		</div>
 	</header>
 
@@ -37,7 +37,7 @@
 					<p>A small, fast and accessible carousel. Your grid of cards becomes a carousel with the same HTML and CSS. The motion runs on the compositor, also on slow phones.</p>
 				</div>
 				<div class="images">
-					<img src="https://flat.badgen.net/static/gzip/13.5%20KB/green" alt="13.5 KB gzipped" height="20">
+					<img src="https://flat.badgen.net/static/gzip/13.6%20KB/green" alt="13.6 KB gzipped" height="20">
 					<img src="https://flat.badgen.net/static/license/MIT/purple" alt="MIT license" height="20">
 					<img src="https://flat.badgen.net/static/dependencies/0/blue" alt="No dependencies" height="20">
 				</div>
@@ -55,7 +55,7 @@
 			<ul class="items items_4">
 				<li class="item"><h3>Your HTML and CSS</h3><p class="text">No special classes or markup. Your CSS sets the layout.</p></li>
 				<li class="item"><h3>Smooth on slow phones</h3><p class="text">The browser animates the slides, not JavaScript.</p></li>
-				<li class="item"><h3>Small</h3><p class="text"><!-- generated:gzip -->13.5 KB<!-- /generated --> gzip with all features.</p></li>
+				<li class="item"><h3>Small</h3><p class="text"><!-- generated:gzip -->13.6 KB<!-- /generated --> gzip with all features.</p></li>
 				<li class="item"><h3>Accessible</h3><p class="text">WCAG 2.1 AA, with keyboard and screen reader support.</p></li>
 			</ul>
 		</div>
@@ -1047,7 +1047,7 @@ carousel.on('slideschanged', () =&gt; {
 <section class="section" id="dots">
 	<div class="contents">
 		<h2><a href="#dots">Dot styles</a></h2>
-		<div class="content"><p>The <code>dotsStyle</code> option sets the style of the dots.</p><p>With <code>dotsStyle: 'zoom'</code>, a window shows 5 dots, and the row of the dots slides in it to the selected dot. The dots at the ends are smaller. With many slides, the dots use a small space.</p><p>The default <code>dotsStyle: 'glide'</code> is the same zoom, and the marker of the selected dot stretches on its way. The window of the dots has the <code>better_dots_glide</code> class.</p><p>With <code>dotsStyle: 'all'</code>, all dots show with the same size, and the selected dot has another color. The dots are directly in the window, which has the <code>better_dots_all</code> class.</p></div>
+		<div class="content"><p>The <code>dotsStyle</code> option sets the style of the dots.</p><p>With <code>dotsStyle: 'zoom'</code>, a window shows 5 dots, and the row of the dots slides in it to the selected dot. The dots at the ends are smaller. With many slides, the dots use a small space.</p><p>The default <code>dotsStyle: 'glide'</code> is the same zoom, and the marker of the selected dot stretches on its way. The window of the dots has the <code>better_dots_glide</code> class.</p><p>With <code>dotsStyle: 'all'</code>, all dots show with the same size, and the selected dot is larger and has another color. The dots are directly in the window, which has the <code>better_dots_all</code> class.</p></div>
 	</div>
 	<div class="content">
 	<div class="demo"><span class="label"><code>dotsStyle: 'zoom'</code>: a window of 5 dots</span>
@@ -1082,7 +1082,7 @@ carousel.on('slideschanged', () =&gt; {
 <section class="section" id="custom">
 	<div class="contents">
 		<h2><a href="#custom">Custom controls</a></h2>
-		<div class="content"><p>With <code>arrows: false</code> and <code>dots: false</code>, the library adds no controls, and the page can have its own. In this example, the buttons and the counter use the methods and the events of the carousel:</p><ul><li><code>canGoToPrev()</code> and <code>canGoToNext()</code> disable a button at the ends;</li><li>the <code>select</code> event updates the counter, and the <code>init</code> and <code>reinit</code> events write its first value.</li></ul></div>
+		<div class="content"><p>With <code>arrows: false</code> and <code>dots: false</code>, the library adds no controls, and the page can have its own. In this example, the buttons and the counter use the methods and the events of the carousel:</p><ul><li><code>canGoToPrev()</code> and <code>canGoToNext()</code> disable a button at the ends, and the other button gets the focus;</li><li>the <code>select</code> event updates the counter, and the <code>init</code> and <code>reinit</code> events write its first value.</li></ul></div>
 	</div>
 	<div class="content">
 	<div class="demo"><div class="items items_3 carousel" data-demo="custom" data-carousel='{"arrows":false,"dots":false}'>
@@ -1099,8 +1099,13 @@ carousel.on('slideschanged', () =&gt; {
   counter = document.querySelector('.counter');
 
 function update() {
+  const active = document.activeElement;
   prev.disabled = !carousel.canGoToPrev();
   next.disabled = !carousel.canGoToNext();
+  // A disabled button loses the focus. The other button gets it.
+  if (active.disabled) {
+    (active === prev ? next : prev).focus();
+  }
   counter.textContent = (carousel.selectedSnap() + 1) + ' / ' + carousel.snapProgress().length;
 }
 
@@ -1134,7 +1139,7 @@ next.addEventListener('click', () =&gt; carousel.goToNext());
     &lt;button type="button" class="item"&gt;&lt;img src="thumb-2.jpg" alt="Show photo 2"&gt;&lt;/button&gt;
     ...
   &lt;/div&gt;
-&lt;/div&gt;</code></pre></div><p>The <code>arrows</code> option of the main gallery puts its arrows into <code>.gallery_nav</code>. The CSS puts them at the two sides of the thumbnails. The thumbnail of the selected photo gets the <code>selected</code> class:</p><div class="code"><div class="heading"><span class="label">CSS</span><button class="button" type="button" data-copy aria-label="Copy CSS code">Copy</button></div><pre><code class="language-css">.gallery_nav {
+&lt;/div&gt;</code></pre></div><p>The <code>arrows</code> option of the main gallery puts its arrows into <code>.gallery_nav</code>. The CSS puts them at the two sides of the thumbnails. The thumbnail of the selected photo gets the <code>selected</code> class and <code>aria-current</code>:</p><div class="code"><div class="heading"><span class="label">CSS</span><button class="button" type="button" data-copy aria-label="Copy CSS code">Copy</button></div><pre><code class="language-css">.gallery_nav {
   position: relative;
   padding: 0 3.25rem;
 }
@@ -1406,7 +1411,7 @@ BetterCarousel(element, {
 <tr><td><code id="option-wrapper">wrapper</code></td><td><code>boolean</code></td><td><code>true</code></td><td>Add the root and the viewport if the page does not have them. (<a href="#options-usage">example</a>)</td></tr>
 <tr><td><code id="option-arrows">arrows</code></td><td><code>boolean</code>, <code>Element</code>, <code>string</code></td><td><code>true</code></td><td>Add the arrows to the root. <code>false</code>: no arrows. An element or a selector: add the arrows to that element. (<a href="#heading">example</a>)</td></tr>
 <tr><td><code id="option-dots">dots</code></td><td><code>boolean</code>, <code>Element</code>, <code>string</code></td><td><code>true</code></td><td>Add the dots. The values are the same as for <code>arrows</code>. (<a href="#heading">example</a>)</td></tr>
-<tr><td><code id="option-dotsStyle">dotsStyle</code></td><td><code>'zoom'</code>, <code>'glide'</code>, <code>'all'</code></td><td><code>'glide'</code></td><td>The style of the dots. <code>'zoom'</code>: a window of 5 dots that slides, with smaller dots at the ends. <code>'glide'</code>: the zoom, and the marker of the selected dot stretches on its way. <code>'all'</code>: all dots with the same size, and the selected dot has another color. (<a href="#dots">example</a>)</td></tr>
+<tr><td><code id="option-dotsStyle">dotsStyle</code></td><td><code>'zoom'</code>, <code>'glide'</code>, <code>'all'</code></td><td><code>'glide'</code></td><td>The style of the dots. <code>'zoom'</code>: a window of 5 dots that slides, with smaller dots at the ends. <code>'glide'</code>: the zoom, and the marker of the selected dot stretches on its way. <code>'all'</code>: all dots with the same size, and the selected dot is larger and has another color. (<a href="#dots">example</a>)</td></tr>
 <tr><td><code id="option-labels">labels</code></td><td><code>object</code></td><td>English</td><td>The texts for screen readers: <code>carousel</code>, <code>slide</code> (<code>'%d of %n'</code>), <code>prev</code>, <code>next</code>, <code>dot</code> (<code>'Go to slide %d'</code>), <code>play</code>, <code>pause</code>. <code>%d</code> is the slide number, and <code>%n</code> is the number of slides. An empty text adds no name. (<a href="#accessibility">example</a>)</td></tr>
 <tr><td><code id="option-classes">classes</code></td><td><code>string</code>, <code>object</code></td><td><code>null</code></td><td>A class prefix such as <code>'embla'</code>, or an object with the names to change. The <a href="#classes">Classes</a> table gives all names. (<a href="#embla">example</a>)</td></tr>
 <tr><td><code id="option-state">state</code></td><td><code>string</code></td><td><code>''</code></td><td>The prefix of the state classes, such as <code>'is_'</code>. (<a href="#embla">example</a>)</td></tr>
@@ -1582,7 +1587,7 @@ BetterCarousel(element, { classes: { selected: 'snapped' } });</code></pre></div
 		<div class="content"><p>The carousel follows the carousel pattern of the WAI-ARIA Authoring Practices and WCAG 2.1 AA.</p></div>
 	</div>
 	<div class="content">
-	<ul><li>The root is a region with the name "Carousel". Each slide has a name such as "2 of 8". A slide that is an <code>article</code> or a list item keeps its own role.</li><li>The arrows and the dots are buttons with names. A screen reader reads each new slide (<code>aria-live</code>), but not during the autoplay.</li><li>Tab moves the focus through the links and the fields in the slides. The carousel moves to show the focused element.</li><li>Clones are <code>inert</code> and hidden from screen readers. A click on a link or a button in a clone goes to the same element in its slide. The form fields in clones have no name, so the form sends only the fields of the slides.</li><li>The autoplay and the auto scroll have a play and pause button (WCAG 2.2.2). The keyboard focus pauses them. If the user prefers reduced motion, they do not start.</li><li>A drag across the axis scrolls the page. A link opens on a click, but not after a drag or after a press that stopped a motion.</li></ul><p>To translate the labels, set <code>labels</code>. In the texts, <code>%d</code> is the slide number, and <code>%n</code> is the number of slides:</p><div class="code"><div class="heading"><span class="label">JavaScript</span><button class="button" type="button" data-copy aria-label="Copy JavaScript code">Copy</button></div><pre><code class="language-javascript">BetterCarousel.defaults = {
+	<ul><li>The root is a region with the name "Carousel". Each slide has a name such as "2 of 8". A slide that is an <code>article</code> or a list item keeps its own role. A slide that is a different element, such as an image, keeps its own name.</li><li>The arrows and the dots are buttons with names. The container is a live region (<code>aria-live</code>): a screen reader reads the content that changes in a slide, but not during the autoplay. It does not read each new slide, because all slides stay in the page for the screen reader.</li><li>Tab moves the focus through the links and the fields in the slides. The carousel moves to show the focused element.</li><li>While the focus is in the carousel, the arrow keys go to the previous and the next slide. To turn them off, set <code>keys: false</code>.</li><li>With <code>arrows: false</code> and <code>dots: false</code>, add your own buttons for the keyboard, as in the <a href="#custom">custom controls</a> example. Without them, a carousel with no links or fields in its slides cannot get the focus.</li><li>Clones are <code>inert</code> and hidden from screen readers. A click on a link or a button in a clone goes to the same element in its slide. The form fields in clones have no name, so the form sends only the fields of the slides.</li><li>The autoplay and the auto scroll have a play and pause button (WCAG 2.2.2). The keyboard focus pauses them. If the user prefers reduced motion, they do not start.</li><li>A drag across the axis scrolls the page. A link opens on a click, but not after a drag or after a press that stopped a motion.</li></ul><p>To translate the labels, set <code>labels</code>. In the texts, <code>%d</code> is the slide number, and <code>%n</code> is the number of slides:</p><div class="code"><div class="heading"><span class="label">JavaScript</span><button class="button" type="button" data-copy aria-label="Copy JavaScript code">Copy</button></div><pre><code class="language-javascript">BetterCarousel.defaults = {
   labels: {
     carousel: 'Karussell',
     slide: '%d von %n',
@@ -1604,9 +1609,9 @@ BetterCarousel(element, { classes: { selected: 'snapped' } });</code></pre></div
 	<div class="content">
 	<ul><li>A motion is a Web Animations API animation of <code>translate</code>. No script runs for each frame.</li><li>The auto scroll is one animation that does not stop. During the motion, the browser does no script, style, layout or paint work.</li><li>One <code>ResizeObserver</code> serves all carousels. It reads the layout of all carousels first, and then it writes. For this reason, the browser calculates the layout only one time.</li><li>Only two elements of the dots animate: the row of the dots and the marker of the selected dot. Both move with <code>translate</code>. A click on a dot causes no layout work.</li><li>The listeners for the autoplay and the mouse wheel exist only while they can do something.</li><li>The <code>progress</code> and <code>offset</code> options run a script on each frame of a motion. For this reason, they are off by default.</li></ul><!-- generated:sizes -->
 <div class="table table_reference"><table><thead><tr><th>File</th><th>Minified</th><th>Gzip</th><th>Brotli</th></tr></thead><tbody>
-<tr><td><code>better-carousel.min.js</code></td><td>32.9 KB</td><td>13.5 KB</td><td>12.4 KB</td></tr>
+<tr><td><code>better-carousel.min.js</code></td><td>33.2 KB</td><td>13.6 KB</td><td>12.5 KB</td></tr>
 <tr><td><code>better-carousel.css</code></td><td>5.4 KB</td><td>1.5 KB</td><td>1.3 KB</td></tr>
-<tr><td>Total</td><td>38.3 KB</td><td>15.0 KB</td><td>13.6 KB</td></tr>
+<tr><td>Total</td><td>38.6 KB</td><td>15.1 KB</td><td>13.8 KB</td></tr>
 </tbody></table></div>
 <!-- /generated --><p>The benchmark compares Better Carousel with Swiper, Embla Carousel and Glide in Chrome, on a phone with a CPU 4 times slower. Less is better.</p><div class="table"><table><thead><tr><th>Measure</th><th>Better</th><th>Swiper</th><th>Embla</th><th>Glide</th></tr></thead><tbody><tr><td>6 slide changes, main-thread ms</td><td>118</td><td>128</td><td>866</td><td>197</td></tr><tr><td>5 drags, main-thread ms</td><td>519</td><td>619</td><td>1477</td><td>816</td></tr><tr><td>Autoplay, CPU %</td><td>0.6</td><td>16.7</td><td>16.9</td><td>1.6</td></tr><tr><td>Dropped or late frames on a busy page, %</td><td>1.9</td><td>3.0</td><td>15.5</td><td>0.7</td></tr><tr><td>Total Blocking Time, 10 carousels, ms</td><td>41</td><td>65</td><td>42</td><td>54</td></tr><tr><td>All features, JS and CSS, KB gzip</td><td>15.0</td><td>32.9</td><td>13.7</td><td>not available</td></tr></tbody></table></div><p>The <a href="https://github.com/TwistedAndy/better-carousel#comparison">README</a> gives the method, the desktop values and the feature list.</p>
 	</div>

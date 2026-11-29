@@ -1469,6 +1469,8 @@ pre {
   transform: none;
 }
 .better_dots.better_dots_all .better_dot.current:before {
+  width: 0.875rem;
+  height: 0.875rem;
   background: var(--button-base, #222);
 }
 
@@ -1735,6 +1737,8 @@ pre {
   transform: none;
 }
 .demo_classes .embla_dots.embla_dots_all .embla_dot.is_current:before {
+  width: 0.875rem;
+  height: 0.875rem;
   background: var(--button-base, #222);
 }
 .demo_classes .embla_vertical .embla_prev,
@@ -2152,4 +2156,8 @@ pre {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+.is_dark :focus-visible {
+  outline-color: var(--theme-white);
 }

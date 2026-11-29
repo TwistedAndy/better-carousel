@@ -33,8 +33,13 @@
 				next = box.querySelector('[data-next]'),
 				counter = box.querySelector('.demo_counter'),
 				update = () => {
+					const active = document.activeElement;
 					prev.disabled = !carousel.canGoToPrev();
 					next.disabled = !carousel.canGoToNext();
+					// A disabled button loses the focus. The other button gets it.
+					if (active.disabled) {
+						(active === prev ? next : prev).focus();
+					}
 					counter.textContent = (carousel.selectedSnap() + 1) + ' / ' + carousel.snapProgress().length;
 				};
 			prev.addEventListener('click', () => carousel.goToPrev());

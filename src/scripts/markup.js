@@ -238,6 +238,9 @@ const controls = 'a[href],button,input,select,textarea,[tabindex],[role]';
 // The slides that can get the "group" role. An element with its own role, such as an article or a list item, does not permit "group".
 const generic = 'div,span,section';
 
+// The slides that get the slide name. A different element, such as an image, keeps its own name.
+const named = generic + ',article,li';
+
 // The elements that never show, so they are not slides
 const skipped = new Set(['template', 'script', 'style']);
 
@@ -311,7 +314,7 @@ export function copyContent(clone, node) {
  */
 export function labelSlides(slides, text) {
 	slides.forEach((node, index) => {
-		if (!node.matches(controls) || marked.get(node)?.has('role')) {
+		if (node.matches(named) && (!node.matches(controls) || marked.get(node)?.has('role'))) {
 			if (node.matches(generic)) {
 				own(node, 'role', 'group');
 			}

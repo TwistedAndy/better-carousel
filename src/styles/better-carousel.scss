@@ -286,7 +286,7 @@ $better-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 		transform: scale(0.666);
 	}
 
-	// dotsStyle: 'all'. All dots show with the same size, and the selected dot changes its color at once.
+	// dotsStyle: 'all'. All dots show with the same size. The selected dot is larger and changes its color at once.
 	.#{$better}_dots.#{$better}_dots_all {
 		width: max-content;
 		max-width: 100%;
@@ -300,6 +300,8 @@ $better-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 		}
 
 		.#{$better}_dot.#{$better-state}current:before {
+			width: 0.875rem;
+			height: 0.875rem;
 			background: var(--button-base, #222);
 		}
 

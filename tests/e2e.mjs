@@ -995,7 +995,8 @@ const groups = [
 							const rect = dot.getBoundingClientRect();
 							return rect.left >= box.left - 1 && rect.right <= box.right + 1;
 						}),
-						sizes: [...new Set(dots.map((dot) => getComputedStyle(dot, ':before').width))].length,
+						sizes: [...new Set(dots.filter((dot) => dot !== current).map((dot) => getComputedStyle(dot, ':before').width))].length,
+						larger: parseFloat(getComputedStyle(current, ':before').width) > parseFloat(getComputedStyle(other, ':before').width),
 						children: root.querySelector('.embla_dots').children.length === dots.length,
 						color: dots.every((dot) => dot === current || color(dot) === color(other)) && color(current) !== color(other),
 						tabbable: dots.every((dot) => dot.tabIndex === 0)
@@ -1003,7 +1004,7 @@ const groups = [
 				carousel.goToSnap(0, true);
 				return result;
 			});
-			check("dotsStyle 'all': all dots are in the window and show with one size, only the current dot has another color, and all dots are in the tab order", value.all && value.inside && value.sizes === 1 && value.children && value.color && value.tabbable, JSON.stringify(value));
+			check("dotsStyle 'all': all dots are in the window and show with one size, only the current dot is larger and has another color, and all dots are in the tab order", value.all && value.inside && value.sizes === 1 && value.larger && value.children && value.color && value.tabbable, JSON.stringify(value));
 		}
 
 		{

@@ -35,7 +35,7 @@ export const options = [
 	{ name: 'wrapper', type: '`boolean`', default: true, text: 'Add the root and the viewport if the page does not have them.', example: 'options-usage' },
 	{ name: 'arrows', type: '`boolean`, `Element`, `string`', default: true, text: 'Add the arrows to the root. `false`: no arrows. An element or a selector: add the arrows to that element.', example: 'heading' },
 	{ name: 'dots', type: '`boolean`, `Element`, `string`', default: true, text: 'Add the dots. The values are the same as for `arrows`.', example: 'heading' },
-	{ name: 'dotsStyle', type: "`'zoom'`, `'glide'`, `'all'`", default: 'glide', text: "The style of the dots. `'zoom'`: a window of 5 dots that slides, with smaller dots at the ends. `'glide'`: the zoom, and the marker of the selected dot stretches on its way. `'all'`: all dots with the same size, and the selected dot has another color.", example: 'dots' },
+	{ name: 'dotsStyle', type: "`'zoom'`, `'glide'`, `'all'`", default: 'glide', text: "The style of the dots. `'zoom'`: a window of 5 dots that slides, with smaller dots at the ends. `'glide'`: the zoom, and the marker of the selected dot stretches on its way. `'all'`: all dots with the same size, and the selected dot is larger and has another color.", example: 'dots' },
 	{
 		name: 'labels',
 		ts: "Labels",
