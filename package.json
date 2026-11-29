@@ -1,7 +1,7 @@
 {
 	"name": "@twistedandy/better-carousel",
-	"version": "1.1.8",
-	"description": "A small and fast carousel that takes all sizes, gaps and the layout from CSS.",
+	"version": "1.1.9",
+	"description": "A small, fast and accessible carousel and slider in vanilla JavaScript: touch, loop, fade, autoplay and RTL, with the layout from your CSS and no dependencies.",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/TwistedAndy/better-carousel.git"
@@ -43,7 +43,28 @@
 	"keywords": [
 		"carousel",
 		"slider",
-		"css"
+		"slideshow",
+		"css",
+		"swiper",
+		"slick",
+		"embla",
+		"gallery",
+		"touch",
+		"swipe",
+		"drag",
+		"loop",
+		"autoplay",
+		"fade",
+		"rtl",
+		"vanilla",
+		"vanilla-js",
+		"a11y",
+		"accessible",
+		"wcag",
+		"responsive",
+		"lightweight",
+		"no-dependencies",
+		"typescript"
 	],
 	"license": "MIT",
 	"author": "Andrii Toniievych",

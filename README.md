@@ -4,6 +4,8 @@
 
 <p>A small, fast and accessible JavaScript carousel.<br />Your grid of cards becomes a carousel with the same HTML and CSS.<br />The motion runs on the compositor, also on slow phones.</p>
 
+[![npm version](https://flat.badgen.net/npm/v/@twistedandy/better-carousel)](https://www.npmjs.com/package/@twistedandy/better-carousel)
+[![npm downloads](https://flat.badgen.net/npm/dw/@twistedandy/better-carousel)](https://www.npmjs.com/package/@twistedandy/better-carousel)
 [![Gzip size](https://flat.badgen.net/static/gzip/13.9%20KB/green)](dist/better-carousel.min.js)
 [![MIT license](https://flat.badgen.net/static/license/MIT/purple)](LICENSE)
 [![No dependencies](https://flat.badgen.net/static/dependencies/0/blue)](package.json)
@@ -32,13 +34,13 @@ Load the script and the stylesheet from jsDelivr. The script adds the global `Be
 ```html
 <link
   rel="stylesheet"
-  href="https://cdn.jsdelivr.net/gh/TwistedAndy/better-carousel@v1.1.8/dist/better-carousel.css"
-  integrity="sha384-GBNQ7Zs2+j2S7dPR2N6usuMhPqnPSE03cOlj5iEM6UdyVaAGF7WXx5AUaxd9B27D"
+  href="https://cdn.jsdelivr.net/gh/TwistedAndy/better-carousel@v1.1.9/dist/better-carousel.css"
+  integrity="sha384-lXvaPuPBlqbkHN0E18PEZL4SOCUuiU56Q7TTJX5Sc32rQRhkAJw39ZzyVicsphKA"
   crossorigin="anonymous"
 />
 <script
-  src="https://cdn.jsdelivr.net/gh/TwistedAndy/better-carousel@v1.1.8/dist/better-carousel.min.js"
-  integrity="sha384-F1UHq51ROeDkMNAs7MowOtjLYAmExlVq6hfhsFz+VEj5pJMb1SgHA4kIWOWJa1o8"
+  src="https://cdn.jsdelivr.net/gh/TwistedAndy/better-carousel@v1.1.9/dist/better-carousel.min.js"
+  integrity="sha384-JmqXAXwFdX70c0qH2ZRQ9KdW9tGEKiOU944V1KsPO2mFmLOtb5qaJ1rEcFlQ9RWB"
   crossorigin="anonymous"
 ></script>
 ```
@@ -924,6 +926,10 @@ npm run bench   # build, then compare the carousel libraries in Chrome
 The browser tests open `http://better.test/` in Chrome. The test groups run at the same time, with one Chrome for each two CPU threads. To use a different address or a different Chrome, set `URL` and `CHROME`. If the motion checks fail on a slow CPU, for example on a laptop that runs on battery, set `E2E_WORKERS` to a smaller number of Chromes.
 
 The docs page is [`index.html`](index.html). Its scripts and styles are in [`demo/`](demo). The reference tables and the file sizes in README.md and index.html, and the `Options` interface in [`src/types/better-carousel.d.ts`](src/types/better-carousel.d.ts), come from [`scripts/reference.js`](scripts/reference.js). Do not edit the parts in the `generated` HTML comments. Edit `scripts/reference.js`, and then run `npm run docs`.
+
+## See also
+
+[Bigger Picture](https://twistedandy.github.io/bigger-picture/) is a small lightbox for images, video, audio and HTML, from the same author.
 
 ## License
 
