@@ -37,7 +37,7 @@
 					<p>A small, fast and accessible carousel. Your grid of cards becomes a carousel with the same HTML and CSS. The motion runs on the compositor, also on slow phones.</p>
 				</div>
 				<div class="images">
-					<img src="https://flat.badgen.net/static/gzip/13.9%20KB/green" alt="13.9 KB gzipped" height="20">
+					<img src="https://flat.badgen.net/static/gzip/14.0%20KB/green" alt="14.0 KB gzipped" height="20">
 					<img src="https://flat.badgen.net/static/license/MIT/purple" alt="MIT license" height="20">
 					<img src="https://flat.badgen.net/static/dependencies/0/blue" alt="No dependencies" height="20">
 				</div>
@@ -46,7 +46,7 @@
 					<a class="button button_outline" href="https://github.com/TwistedAndy/better-carousel">View on GitHub</a>
 				</div>
 			</div>
-			<div class="items carousel" id="hero_carousel" data-carousel='{"loop":true,"clones":"fill","autoplay":{"delay":4000,"stopOnInteraction":false}}'><div class="item"><img src="demo/images/30-1200x700.jpg" alt="Photo 1" width="1200" height="700"></div><div class="item"><img src="demo/images/31-1200x700.jpg" alt="Photo 2" width="1200" height="700"></div><div class="item"><img src="demo/images/32-1200x700.jpg" alt="Photo 3" width="1200" height="700"></div><div class="item"><img src="demo/images/33-1200x700.jpg" alt="Photo 4" width="1200" height="700"></div><div class="item"><img src="demo/images/34-1200x700.jpg" alt="Photo 5" width="1200" height="700"></div><div class="item"><img src="demo/images/35-1200x700.jpg" alt="Photo 6" width="1200" height="700"></div><div class="item"><img src="demo/images/36-1200x700.jpg" alt="Photo 7" width="1200" height="700"></div><div class="item"><img src="demo/images/37-1200x700.jpg" alt="Photo 8" width="1200" height="700"></div><div class="item"><img src="demo/images/38-1200x700.jpg" alt="Photo 9" width="1200" height="700"></div></div>
+			<div class="items carousel" id="hero_carousel" data-carousel='{"loop":true,"clones":"fill","autoplay":{"delay":4000,"stopOnInteraction":false,"button":true}}'><div class="item"><img src="demo/images/30-1200x700.jpg" alt="Photo 1" width="1200" height="700"></div><div class="item"><img src="demo/images/31-1200x700.jpg" alt="Photo 2" width="1200" height="700"></div><div class="item"><img src="demo/images/32-1200x700.jpg" alt="Photo 3" width="1200" height="700"></div><div class="item"><img src="demo/images/33-1200x700.jpg" alt="Photo 4" width="1200" height="700"></div><div class="item"><img src="demo/images/34-1200x700.jpg" alt="Photo 5" width="1200" height="700"></div><div class="item"><img src="demo/images/35-1200x700.jpg" alt="Photo 6" width="1200" height="700"></div><div class="item"><img src="demo/images/36-1200x700.jpg" alt="Photo 7" width="1200" height="700"></div><div class="item"><img src="demo/images/37-1200x700.jpg" alt="Photo 8" width="1200" height="700"></div><div class="item"><img src="demo/images/38-1200x700.jpg" alt="Photo 9" width="1200" height="700"></div></div>
 		</div>
 	</section>
 
@@ -55,7 +55,7 @@
 			<ul class="items items_4">
 				<li class="item"><h3>Your HTML and CSS</h3><p class="text">No special classes or markup. Your CSS sets the layout.</p></li>
 				<li class="item"><h3>Smooth on slow phones</h3><p class="text">The browser animates the slides, not JavaScript.</p></li>
-				<li class="item"><h3>Small</h3><p class="text"><!-- generated:gzip -->13.9 KB<!-- /generated --> gzip with all features.</p></li>
+				<li class="item"><h3>Small</h3><p class="text"><!-- generated:gzip -->14.0 KB<!-- /generated --> gzip with all features.</p></li>
 				<li class="item"><h3>Accessible</h3><p class="text">WCAG 2.1 AA, with keyboard and screen reader support.</p></li>
 			</ul>
 		</div>
@@ -1229,7 +1229,7 @@ const thumbs = BetterCarousel(document.querySelector('.gallery_thumbs'), {
 <section class="section" id="autoplay">
 	<div class="contents">
 		<span class="caption">Autoplay</span><h2><a href="#autoplay">Autoplay</a></h2>
-		<div class="content"><p>The carousel goes to the next slide each 2 seconds, and the bar over the slides shows the time to the next slide. Slide 3 stays for 6 seconds, because it has <code>data-delay="6000"</code>. The button stops and starts the autoplay.</p></div>
+		<div class="content"><p>The carousel goes to the next slide each 2 seconds, and the bar over the slides shows the time to the next slide. Slide 3 stays for 6 seconds, because it has <code>data-delay="6000"</code>. With <code>button: true</code>, the carousel adds the button that stops and starts the autoplay. An element or a selector adds the button to that element, as for <code>arrows</code>.</p></div>
 	</div>
 	<div class="content">
 	<div class="demo"><div class="demo_bar"></div><div class="items items_3 carousel" data-carousel='{"loop":true}' data-demo="autoplay">
@@ -1247,6 +1247,7 @@ BetterCarousel(element, {
   loop: true,
   autoplay: {
     delay: 2000,
+    button: true,
     timer: (delay) =&gt; {
       const animation = bar.animate([{ scale: '0 1' }, { scale: '1 1' }], delay);
       return () =&gt; animation.cancel();
@@ -1266,7 +1267,8 @@ BetterCarousel(element, {
     stopOnLastSnap: false,     // Stop at the last snap, if loop and rewind are false
     playOnInit: true,
     instant: false,            // Jump to the next slide with no motion
-    timer: null                // A function that shows the time to the next slide
+    timer: null,               // A function that shows the time to the next slide
+    button: false              // The play and pause button: true, an element or a selector
   }
 });</code></pre></div>
 	</div>
@@ -1294,7 +1296,8 @@ BetterCarousel(element, {
     stopOnInteraction: true,
     pauseOnHover: false,
     pauseOnFocus: true,
-    playOnInit: true
+    playOnInit: true,
+    button: false              // The play and pause button: true, an element or a selector
   }
 });</code></pre></div>
 	</div>
@@ -1560,7 +1563,7 @@ document.querySelector('.next').addEventListener('click', () =&gt; carousel.goTo
 <tr><td><code>selected</code></td><td>The selected slide</td></tr>
 <tr><td><code>clone</code></td><td>A clone of a slide</td></tr>
 <tr><td><code>dragging</code></td><td>On the root, during a drag</td></tr>
-<tr><td><code>playing</code></td><td>On the root, while the autoplay or the auto scroll plays</td></tr>
+<tr><td><code>playing</code></td><td>On the root and on the play button, while the autoplay or the auto scroll plays</td></tr>
 <tr><td><code>current</code>, <code>prev</code>, <code>next</code>, <code>first</code>, <code>last</code></td><td>The selected dot and the four dots around it. With <code>dotsStyle: 'all'</code>, only <code>current</code>.</td></tr>
 </tbody></table></div>
 <!-- /generated --><div class="code"><div class="heading"><span class="label">JavaScript</span><button class="button" type="button" data-copy aria-label="Copy JavaScript code">Copy</button></div><pre><code class="language-javascript">// .embla, .embla_viewport, .embla_button, .is_selected
@@ -1632,7 +1635,7 @@ BetterCarousel(element, { classes: { selected: 'snapped' } });</code></pre></div
 		<div class="content"><p>The carousel follows the carousel pattern of the WAI-ARIA Authoring Practices and WCAG 2.1 AA.</p></div>
 	</div>
 	<div class="content">
-	<ul><li>The root is a region with the name "Carousel". Each slide has a name such as "2 of 8". A slide that is an <code>article</code> or a list item keeps its own role. A slide that is a different element, such as an image, keeps its own name.</li><li>The arrows and the dots are buttons with names. The container is a live region (<code>aria-live</code>): a screen reader reads the content that changes in a slide, but not during the autoplay. It does not read each new slide, because all slides stay in the page for the screen reader.</li><li>Tab moves the focus through the links and the fields in the slides. The carousel moves to show the focused element.</li><li>While the focus is in the carousel, the arrow keys go to the previous and the next slide. To turn them off, set <code>keys: false</code>.</li><li>With <code>arrows: false</code> and <code>dots: false</code>, add your own buttons for the keyboard, as in the <a href="#custom">custom controls</a> example. Without them, a carousel with no links or fields in its slides cannot get the focus.</li><li>Clones are <code>inert</code> and hidden from screen readers. A click on a link or a button in a clone goes to the same element in its slide. The form fields in clones have no name, so the form sends only the fields of the slides.</li><li>The autoplay and the auto scroll have a play and pause button (WCAG 2.2.2). The keyboard focus pauses them. If the user prefers reduced motion, they do not start.</li><li>A drag across the axis scrolls the page. A link opens on a click, but not after a drag or after a press that stopped a motion.</li></ul><p>To translate the labels, set <code>labels</code>. In the texts, <code>%d</code> is the slide number, and <code>%n</code> is the number of slides:</p><div class="code"><div class="heading"><span class="label">JavaScript</span><button class="button" type="button" data-copy aria-label="Copy JavaScript code">Copy</button></div><pre><code class="language-javascript">BetterCarousel.defaults = {
+	<ul><li>The root is a region with the name "Carousel". Each slide has a name such as "2 of 8". A slide that is an <code>article</code> or a list item keeps its own role. A slide that is a different element, such as an image, keeps its own name.</li><li>The arrows and the dots are buttons with names. The container is a live region (<code>aria-live</code>): a screen reader reads the content that changes in a slide, but not during the autoplay. It does not read each new slide, because all slides stay in the page for the screen reader.</li><li>Tab moves the focus through the links and the fields in the slides. The carousel moves to show the focused element.</li><li>While the focus is in the carousel, the arrow keys go to the previous and the next slide. To turn them off, set <code>keys: false</code>.</li><li>With <code>arrows: false</code> and <code>dots: false</code>, add your own buttons for the keyboard, as in the <a href="#custom">custom controls</a> example. Without them, a carousel with no links or fields in its slides cannot get the focus.</li><li>Clones are <code>inert</code> and hidden from screen readers. A click on a link or a button in a clone goes to the same element in its slide. The form fields in clones have no name, so the form sends only the fields of the slides.</li><li>With <code>button: true</code> in their options, the autoplay and the auto scroll have a play and pause button (WCAG 2.2.2). Without this button, add your own control that stops the motion. The keyboard focus pauses them. If the user prefers reduced motion, they do not start.</li><li>A drag across the axis scrolls the page. A link opens on a click, but not after a drag or after a press that stopped a motion.</li></ul><p>To translate the labels, set <code>labels</code>. In the texts, <code>%d</code> is the slide number, and <code>%n</code> is the number of slides:</p><div class="code"><div class="heading"><span class="label">JavaScript</span><button class="button" type="button" data-copy aria-label="Copy JavaScript code">Copy</button></div><pre><code class="language-javascript">BetterCarousel.defaults = {
   labels: {
     carousel: 'Karussell',
     slide: '%d von %n',
@@ -1654,9 +1657,9 @@ BetterCarousel(element, { classes: { selected: 'snapped' } });</code></pre></div
 	<div class="content">
 	<ul><li>A motion is a Web Animations API animation of <code>translate</code>. No script runs for each frame.</li><li>The auto scroll is one animation that does not stop. During the motion, the browser does no script, style, layout or paint work.</li><li>One <code>ResizeObserver</code> serves all carousels. It reads the layout of all carousels first, and then it writes. For this reason, the browser calculates the layout only one time.</li><li>Only two elements of the dots animate: the row of the dots and the marker of the selected dot. Both move with <code>translate</code>. A click on a dot causes no layout work.</li><li>The listeners for the autoplay and the mouse wheel exist only while they can do something.</li><li>The <code>progress</code> and <code>offset</code> options run a script on each frame of a motion. For this reason, they are off by default.</li></ul><!-- generated:sizes -->
 <div class="table table_reference"><table><thead><tr><th>File</th><th>Minified</th><th>Gzip</th><th>Brotli</th></tr></thead><tbody>
-<tr><td><code>better-carousel.min.js</code></td><td>34.0 KB</td><td>13.9 KB</td><td>12.7 KB</td></tr>
+<tr><td><code>better-carousel.min.js</code></td><td>34.1 KB</td><td>14.0 KB</td><td>12.8 KB</td></tr>
 <tr><td><code>better-carousel.css</code></td><td>5.6 KB</td><td>1.5 KB</td><td>1.3 KB</td></tr>
-<tr><td>Total</td><td>39.6 KB</td><td>15.5 KB</td><td>14.1 KB</td></tr>
+<tr><td>Total</td><td>39.7 KB</td><td>15.5 KB</td><td>14.1 KB</td></tr>
 </tbody></table></div>
 <!-- /generated --><p>The benchmark compares Better Carousel with Swiper, Embla Carousel and Glide in Chrome, on a phone with a CPU 4 times slower. Less is better.</p><div class="table"><table><thead><tr><th>Measure</th><th>Better</th><th>Swiper</th><th>Embla</th><th>Glide</th></tr></thead><tbody><tr><td>6 slide changes, main-thread ms</td><td>118</td><td>128</td><td>866</td><td>197</td></tr><tr><td>5 drags, main-thread ms</td><td>519</td><td>619</td><td>1477</td><td>816</td></tr><tr><td>Autoplay, CPU %</td><td>0.6</td><td>16.7</td><td>16.9</td><td>1.6</td></tr><tr><td>Dropped or late frames on a busy page, %</td><td>1.9</td><td>3.0</td><td>15.5</td><td>0.7</td></tr><tr><td>Total Blocking Time, 10 carousels, ms</td><td>41</td><td>65</td><td>42</td><td>54</td></tr><tr><td>All features, JS and CSS, KB gzip</td><td>15.0</td><td>32.9</td><td>13.7</td><td>not available</td></tr></tbody></table></div><p>The <a href="https://github.com/TwistedAndy/better-carousel#comparison">README</a> gives the method, the desktop values and the feature list.</p>
 	</div>

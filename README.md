@@ -6,7 +6,7 @@
 
 [![npm version](https://flat.badgen.net/npm/v/@twistedandy/better-carousel)](https://www.npmjs.com/package/@twistedandy/better-carousel)
 [![npm downloads](https://flat.badgen.net/npm/dw/@twistedandy/better-carousel)](https://www.npmjs.com/package/@twistedandy/better-carousel)
-[![Gzip size](https://flat.badgen.net/static/gzip/13.9%20KB/green)](dist/better-carousel.min.js)
+[![Gzip size](https://flat.badgen.net/static/gzip/14.0%20KB/green)](dist/better-carousel.min.js)
 [![MIT license](https://flat.badgen.net/static/license/MIT/purple)](LICENSE)
 [![No dependencies](https://flat.badgen.net/static/dependencies/0/blue)](package.json)
 
@@ -18,7 +18,7 @@
 
 - **Your HTML and CSS** - No special classes or markup. Your CSS sets the layout.
 - **Smooth on slow phones** - The browser animates the slides, not JavaScript.
-- **Small** - <!-- generated:gzip -->13.9 KB<!-- /generated --> gzip with all features.
+- **Small** - <!-- generated:gzip -->14.0 KB<!-- /generated --> gzip with all features.
 - **Accessible** - WCAG 2.1 AA, with keyboard and screen reader support.
 - **Loop** - It moves the original slides, with clones only when needed.
 - **Fade** - The slides change through their opacity, also during a drag.
@@ -457,7 +457,9 @@ The autoplay pauses in these conditions:
 - The tab is hidden.
 - The carousel is out of view.
 
-If the user prefers reduced motion, the autoplay does not start. A breakpoint change keeps the play state: a stopped autoplay stays stopped. These are the default values:
+If the user prefers reduced motion, the autoplay does not start. A breakpoint change keeps the play state: a stopped autoplay stays stopped.
+
+With `button: true`, the carousel adds a button to the root that stops and starts the autoplay. An element or a selector adds the button to that element, as for `arrows`. The carousel shows no such button by default. These are the default values:
 
 ```js
 BetterCarousel(element, {
@@ -470,6 +472,7 @@ BetterCarousel(element, {
     playOnInit: true,
     instant: false,            // Jump to the next slide with no motion
     timer: null,               // A function that shows the time to the next slide
+    button: false,             // The play and pause button: true, an element or a selector
   },
 })
 ```
@@ -507,7 +510,7 @@ With `fade: true`, the slides do not move. The carousel puts all slides at the p
 
 ### autoScroll
 
-The value is `true`, a speed in px/s, or an object. The motion is one animation on the compositor. The pause conditions are the same as for the autoplay. A press on the slides also stops them. If the pointer does not drag, the motion starts again after `startDelay`. These are the default values:
+The value is `true`, a speed in px/s, or an object. The motion is one animation on the compositor. The pause conditions are the same as for the autoplay, and `button` adds the same play and pause button. A press on the slides also stops them. If the pointer does not drag, the motion starts again after `startDelay`. These are the default values:
 
 ```js
 BetterCarousel(element, {
@@ -520,6 +523,7 @@ BetterCarousel(element, {
     pauseOnHover: false,
     pauseOnFocus: true,
     playOnInit: true,
+    button: false,             // The play and pause button: true, an element or a selector
   },
 })
 ```
@@ -752,7 +756,7 @@ These are the default class names. A prefix in `classes` changes the first part 
 | `selected` | The selected slide |
 | `clone` | A clone of a slide |
 | `dragging` | On the root, during a drag |
-| `playing` | On the root, while the autoplay or the auto scroll plays |
+| `playing` | On the root and on the play button, while the autoplay or the auto scroll plays |
 | `current`, `prev`, `next`, `first`, `last` | The selected dot and the four dots around it. With `dotsStyle: 'all'`, only `current`. |
 <!-- /generated -->
 
@@ -774,7 +778,7 @@ The carousel follows the carousel pattern of the WAI-ARIA Authoring Practices an
 - While the focus is in the carousel, the arrow keys go to the previous and the next slide. To turn them off, set `keys: false`.
 - With `arrows: false` and `dots: false`, add your own buttons for the keyboard ([example](https://twistedandy.github.io/better-carousel/#custom)). Without them, a carousel with no links or fields in its slides cannot get the focus.
 - Clones are `inert` and hidden from screen readers. A click on a link or a button in a clone goes to the same element in its slide. The form fields in clones have no name, so the form sends only the fields of the slides.
-- The autoplay and the auto scroll have a play and pause button (WCAG 2.2.2). The keyboard focus pauses them. If the user prefers reduced motion, they do not start.
+- With `button: true` in their options, the autoplay and the auto scroll have a play and pause button (WCAG 2.2.2). Without this button, add your own control that stops the motion. The keyboard focus pauses them. If the user prefers reduced motion, they do not start.
 - A drag across the axis scrolls the page. A link opens on a click, but not after a drag or after a press that stopped a motion.
 
 To translate the labels, set `labels`. In the texts, `%d` is the slide number, and `%n` is the number of slides:
@@ -800,9 +804,9 @@ The library is made for slow phones. A motion runs on the compositor, and a caro
 <!-- generated:sizes -->
 | File | Minified | Gzip | Brotli |
 | --- | --- | --- | --- |
-| `better-carousel.min.js` | 34.0 KB | 13.9 KB | 12.7 KB |
+| `better-carousel.min.js` | 34.1 KB | 14.0 KB | 12.8 KB |
 | `better-carousel.css` | 5.6 KB | 1.5 KB | 1.3 KB |
-| Total | 39.6 KB | 15.5 KB | 14.1 KB |
+| Total | 39.7 KB | 15.5 KB | 14.1 KB |
 <!-- /generated -->
 
 - A motion is a Web Animations API animation of `translate`. No script runs on each frame.

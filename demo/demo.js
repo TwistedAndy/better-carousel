@@ -6,7 +6,7 @@
 	const demos = {
 		autoplay(element) {
 			const bar = element.closest('.demo').querySelector('.demo_bar');
-			return { autoplay: { delay: 2000, timer: (delay) => {
+			return { autoplay: { delay: 2000, button: true, timer: (delay) => {
 				const animation = bar.animate([{ scale: '0 1' }, { scale: '1 1' }], delay);
 				return () => animation.cancel();
 			} } };

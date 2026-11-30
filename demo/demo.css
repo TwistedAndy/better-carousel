@@ -1367,7 +1367,7 @@ pre {
   margin-top: var(--gap-grid-y, 20px);
 }
 
-.better.playing .better_play:before {
+.better_play.playing:before {
   background: linear-gradient(90deg, currentColor 35%, transparent 35% 65%, currentColor 65%);
   clip-path: none;
 }
@@ -1652,7 +1652,7 @@ pre {
   position: relative;
   margin-top: var(--gap-grid-y, 20px);
 }
-.demo_classes .embla.is_playing .embla_play:before {
+.demo_classes .embla_play.is_playing:before {
   background: linear-gradient(90deg, currentColor 35%, transparent 35% 65%, currentColor 65%);
   clip-path: none;
 }

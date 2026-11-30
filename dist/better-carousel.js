@@ -332,10 +332,10 @@ function labelSlides(slides, text) {
 
 
 // The defaults of the "autoplay" option
-const autoplayDefaults = { delay: 4000, stopOnInteraction: true, pauseOnHover: false, pauseOnFocus: true, stopOnLastSnap: false, playOnInit: true, instant: false, timer: null };
+const autoplayDefaults = { delay: 4000, stopOnInteraction: true, pauseOnHover: false, pauseOnFocus: true, stopOnLastSnap: false, playOnInit: true, instant: false, timer: null, button: false };
 
 // The defaults of the "autoScroll" option
-const autoScrollDefaults = { speed: 120, direction: 'next', startDelay: 1000, stopOnInteraction: true, pauseOnHover: false, pauseOnFocus: true, playOnInit: true };
+const autoScrollDefaults = { speed: 120, direction: 'next', startDelay: 1000, stopOnInteraction: true, pauseOnHover: false, pauseOnFocus: true, playOnInit: true, button: false };
 
 /**
  * Merge the value of the "autoplay" or the "autoScroll" option over the defaults of the feature.
@@ -367,7 +367,8 @@ function pauser(root, options, change) {
 				change();
 			}
 		},
-		observer = new IntersectionObserver(([entry]) => set('view', !entry.isIntersecting)),
+		// A callback can get more than one entry for the root, if the root left and entered the view before the callback ran. The last entry is the current state.
+		observer = new IntersectionObserver((entries) => set('view', !entries.pop().isIntersecting)),
 		listeners = [
 			[document, 'visibilitychange', () => set('tab', document.hidden)],
 			[root, 'pointerenter', (event) => set('mouse', options.pauseOnHover && event.pointerType === 'mouse')],
@@ -390,7 +391,7 @@ function pauser(root, options, change) {
 }
 
 /**
- * The part that autoplay and auto scroll share: the play and pause button (WCAG 2.2.2), the "playing" class, aria-live, the pause reasons and the events.
+ * The part that autoplay and auto scroll share: the play and pause button (WCAG 2.2.2) of the "button" setting, the "playing" class, aria-live, the pause reasons and the events.
  * The control goes into the API of the carousel, and remove() removes it.
  *
  * @param {object} context What the features share. See carousel.js.
@@ -403,7 +404,9 @@ function pauser(root, options, change) {
 function controller(context, key, options, hooks) {
 	const { api, root, container, cls, emit } = context,
 		labels = context.options.labels,
-		button = createButton(cls.button + ' ' + cls.playButton, container, '', () => playing ? control.stop() : control.play());
+		// The element that gets the button: the root, or an element of the page
+		host = optionElement(options.button, root),
+		button = host && createButton(cls.button + ' ' + cls.playButton, container, '', () => playing ? control.stop() : control.play());
 
 	let playing = false,
 		watch = null,
@@ -411,7 +414,11 @@ function controller(context, key, options, hooks) {
 		first = true;
 
 	function update() {
-		setAttribute(button, 'aria-label', playing ? labels.pause : labels.play);
+		if (button) {
+			setAttribute(button, 'aria-label', playing ? labels.pause : labels.play);
+			// The button can be out of the root, so it has its own state class
+			setClass(button, cls.playing, playing);
+		}
 		setClass(root, cls.playing, playing);
 		// A screen reader does not read each automatic change
 		own(container, 'aria-live', playing ? 'off' : 'polite');
@@ -419,9 +426,9 @@ function controller(context, key, options, hooks) {
 
 	function show() {
 		if (api.isFit()) {
-			button.remove();
-		} else if (!button.isConnected) {
-			root.append(button);
+			button?.remove();
+		} else if (button && !button.isConnected) {
+			host.append(button);
 		}
 		// Start at the first init, unless the user prefers less motion. After a breakpoint change, the play state stays.
 		// A play() before the first init starts now, because the carousel had no size before.
@@ -462,7 +469,7 @@ function controller(context, key, options, hooks) {
 				context.playing[key] = playing;
 			}
 			control.stop();
-			button.remove();
+			button?.remove();
 			delete api[key];
 		}
 	};

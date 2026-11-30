@@ -171,7 +171,7 @@ $better-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 		margin-top: var(--gap-grid-y, 20px);
 	}
 
-	.#{$better}.#{$better-state}playing .#{$better}_play:before {
+	.#{$better}_play.#{$better-state}playing:before {
 		background: linear-gradient(90deg, currentColor 35%, transparent 35% 65%, currentColor 65%);
 		clip-path: none;
 	}

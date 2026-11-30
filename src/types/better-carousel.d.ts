@@ -22,6 +22,8 @@ export interface AutoplayOptions {
 	 * The function can return a function that the carousel calls when this timer ends or stops. @default null
 	 */
 	timer?: ((delay: number, carousel: Carousel) => (() => void) | void) | null;
+	/** Add the play and pause button. `true`: add it to the root. An element or a selector: add it to that element. @default false */
+	button?: boolean | Element | string;
 }
 
 /** The options of the auto scroll. */
@@ -40,6 +42,8 @@ export interface AutoScrollOptions {
 	pauseOnFocus?: boolean;
 	/** Start with the carousel. @default true */
 	playOnInit?: boolean;
+	/** Add the play and pause button. `true`: add it to the root. An element or a selector: add it to that element. @default false */
+	button?: boolean | Element | string;
 }
 
 /** The state that the `progress` callback gets. The carousel uses the same object for each call: read the values during the call. */

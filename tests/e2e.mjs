@@ -50,6 +50,9 @@ async function open(list, viewport) {
 				center: (slide[start] + slide[end]) / 2 - (view[start] + view[end]) / 2
 			};
 		};
+		// The images that loaded before their carousel started. Chrome can load a lazy image far below the screen while the page loads.
+		window.early = new WeakSet();
+		document.addEventListener('load', (event) => event.target.tagName === 'IMG' && !event.target.closest('.better_viewport') && window.early.add(event.target), true);
 		window.byId = (id, index = 0) => window.carousels.filter((carousel) => carousel.rootNode()?.closest('#' + id))[index];
 		window.coverage = (carousel) => {
 			const view = carousel.viewportNode().getBoundingClientRect(),
@@ -1497,13 +1500,15 @@ const groups = [
 					return carousel.slidesInView().every(loaded);
 				},
 				first = await inView(),
-				far = loaded(photos.length - 1);
+				far = loaded(photos.length - 1),
+				early = window.early.has(photos.at(-1));
 			carousel.goToSnap(carousel.snapProgress().length - 1, true);
 			const last = await inView();
 			carousel.goToSnap(0, true);
-			return { lazy: photos.every((image) => image.loading === 'lazy'), first, far, last };
+			return { lazy: photos.every((image) => image.loading === 'lazy'), first, far, early, last };
 		});
-		check('lazy images: loading="lazy" loads the images in view, and the last image only when it comes near', images.lazy && images.first && !images.far && images.last, JSON.stringify(images));
+		// If Chrome loaded the last image before the carousel started, the carousel did not load it: skip the "far" part
+		check('lazy images: loading="lazy" loads the images in view, and the last image only when it comes near', images.lazy && images.first && (images.early || !images.far) && images.last, JSON.stringify(images));
 
 		// Responsive options: a grid from 769 px, and a carousel under it
 		await page.evaluate(() => document.getElementById('breakpoints').scrollIntoView({ block: 'center', behavior: 'instant' }));
@@ -1763,6 +1768,20 @@ const groups = [
 		const reduced = await page.evaluate(() => window.fixed.autoplay.isPlaying());
 		await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: '' }]);
 		check('autoplay: it does not start if the user prefers reduced motion', !reduced, String(reduced));
+
+		// The play button shows only with button: true
+		const count = () => page.evaluate(() => window.fixed.rootNode().querySelectorAll('.better_play').length);
+		const hidden = await count();
+		await make({ autoplay: { delay: 300, button: true } });
+		const shown = await count();
+		check('autoplay: the play button shows only with button: true', hidden === 0 && shown === 1, JSON.stringify({ hidden, shown }));
+
+		// A selector puts the button into an element out of the root, and the button has the state class
+		await make({ autoplay: { delay: 300, button: 'body' } });
+		const outside = await page.evaluate(() => [...document.querySelectorAll('body > .better_play')].map((button) => button.classList.contains('playing')));
+		await make({});
+		const removed = await page.evaluate(() => document.querySelectorAll('body > .better_play').length);
+		check('autoplay: button as a selector puts the button into that element', outside.join() === 'true' && removed === 0, JSON.stringify({ outside, removed }));
 	}],
 	['layout', async ({ page, check, frames }) => {
 		// Alignment at each snap

@@ -113,7 +113,7 @@ export const classes = [
 	{ name: '`selected`', text: 'The selected slide' },
 	{ name: '`clone`', text: 'A clone of a slide' },
 	{ name: '`dragging`', text: 'On the root, during a drag' },
-	{ name: '`playing`', text: 'On the root, while the autoplay or the auto scroll plays' },
+	{ name: '`playing`', text: 'On the root and on the play button, while the autoplay or the auto scroll plays' },
 	{ name: '`current`, `prev`, `next`, `first`, `last`', text: 'The selected dot and the four dots around it. With `dotsStyle: \'all\'`, only `current`.' }
 ];
 
