@@ -34,13 +34,13 @@ Load the script and the stylesheet from jsDelivr. The script adds the global `Be
 ```html
 <link
   rel="stylesheet"
-  href="https://cdn.jsdelivr.net/gh/TwistedAndy/better-carousel@v1.1.9/dist/better-carousel.css"
-  integrity="sha384-lXvaPuPBlqbkHN0E18PEZL4SOCUuiU56Q7TTJX5Sc32rQRhkAJw39ZzyVicsphKA"
+  href="https://cdn.jsdelivr.net/gh/TwistedAndy/better-carousel@v1.2.0/dist/better-carousel.css"
+  integrity="sha384-HtJpKLLwf7wrCGlYMQtazqLnljYjUn38Br2ZVEq49KfoiI281X6Nt1MWP3U3O1CQ"
   crossorigin="anonymous"
 />
 <script
-  src="https://cdn.jsdelivr.net/gh/TwistedAndy/better-carousel@v1.1.9/dist/better-carousel.min.js"
-  integrity="sha384-JmqXAXwFdX70c0qH2ZRQ9KdW9tGEKiOU944V1KsPO2mFmLOtb5qaJ1rEcFlQ9RWB"
+  src="https://cdn.jsdelivr.net/gh/TwistedAndy/better-carousel@v1.2.0/dist/better-carousel.min.js"
+  integrity="sha384-vv26H2VIh+i7aQKvJZUKzfqjmoQ5YnnfHu3RVbEgJwdugQK/ORwO2AY3VSp5oq9U"
   crossorigin="anonymous"
 ></script>
 ```

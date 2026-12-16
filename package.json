@@ -1,6 +1,6 @@
 {
 	"name": "@twistedandy/better-carousel",
-	"version": "1.1.9",
+	"version": "1.2.0",
 	"description": "A small, fast and accessible carousel and slider in vanilla JavaScript: touch, loop, fade, autoplay and RTL, with the layout from your CSS and no dependencies.",
 	"repository": {
 		"type": "git",
