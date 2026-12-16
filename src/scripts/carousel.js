@@ -7,7 +7,7 @@
 
 import { abs, alignOffset, clamp, compute, distance, floor, inView, nearestSnap, physicalSnap, progress, round, snapIndex, snapOfSlide, snapPosition, targetLocation } from './geometry.js';
 import { observeSize, readLayout, readRects, waitNear, windowSize } from './layout.js';
-import { normalize, pathFits, placement } from './loop.js';
+import { normalize, pathFits, placement, steps } from './loop.js';
 import { addClass, build, cleanStyle, copyContent, copySlides, labelSlides, own, readSlides, restore, setClass, setStyle } from './markup.js';
 import { animator, EASE, snapDuration } from './motion.js';
 import { breakpoints, classNames, merge, resolve } from './options.js';
@@ -245,7 +245,7 @@ export default function carousel(element, userOptions, defaults, features) {
 		Object.assign(context, { root, viewport, container, cls, options });
 
 		parts = features.map((feature) => feature(context)).filter(Boolean);
-		motion = animator(container, css, frame, settle, (options.progress || options.offset) && ((at) => track(at, motion.shifts(geo.sign) || written.slides)), options.fade && fades);
+		motion = animator(container, css, frame, settle, (options.progress || options.offset) && ((at) => track(at, motion.shifts(geo.sign) || written.slides)), options.fade && fades, glide);
 
 		if (options.autoHeight) {
 			addClass(root, cls.autoHeight);
@@ -812,6 +812,20 @@ export default function carousel(element, userOptions, defaults, features) {
 		});
 	}
 
+	/**
+	 * Get the shifts of the slides for a loop motion that one placement does not cover. A slide that keeps one k on the full path
+	 * has this k at the middle of the path, so place() gives it the correct shift.
+	 *
+	 * @param {number} from
+	 * @param {number} to
+	 * @returns {Array<[HTMLElement, number[][]]>|null} [progress, shift in px] pairs for each slide, or null if one placement is enough.
+	 */
+	function glide(from, to) {
+		return geo.period && !options.fade && !pathFits(geo.slides, from, to, geo.area.size, geo.period)
+			? steps(geo.slides, from, to, geo.area.size, geo.period, geo.area.start).map((list, index) => [nodes[index], list.map(([progress, k]) => [progress, k * geo.period])])
+			: null;
+	}
+
 	// The CSS translate value of a location
 	function css(value) {
 		return translate(screen(value)) || '0px';
@@ -903,7 +917,7 @@ export default function carousel(element, userOptions, defaults, features) {
 		if (jump) {
 			render();
 		} else {
-			const raf = !options.fade && (events.has('scroll') || !!geo.period && !pathFits(geo.slides, from, target, geo.area.size, geo.period));
+			const raf = !options.fade && events.has('scroll');
 			render(true);
 			if (!raf) {
 				place(from, target);
@@ -935,7 +949,7 @@ export default function carousel(element, userOptions, defaults, features) {
 			free = true;
 			// Start in the first period, so that the location does not grow after each pause
 			location = normalize(from, geo.period);
-			motion.loop(location, direction, geo.period / speed, geo, nodes);
+			motion.loop(location, location - direction * geo.period, geo.period / speed);
 		} else if (abs(to - from) > 1) {
 			free = true;
 			location = to;

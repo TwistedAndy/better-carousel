@@ -43,21 +43,35 @@ test('path test', () => {
 	assert.equal(pathFits(slides, 0, -1000, view, 1920), false);
 });
 
-test('auto scroll steps match the placement at each time', () => {
+test('steps match the placement at each location of a long motion', () => {
 	const slides = row(6),
 		length = 1920;
 
-	for (const direction of [1, -1]) {
-		const list = steps(slides, -100, view, length, direction);
-		list.forEach((step) => assert.ok(step.offset > 0 && step.offset <= 1));
+	// The first two motions are an auto scroll iteration: one period
+	for (const [from, to, offset] of [[-100, -2020, 0], [-100, 1820, 0], [-100, -4100, 0], [-100, 3900, 0], [-500, -2300, -30]]) {
+		const list = steps(slides, from, to, view, length, offset);
 
-		for (let time = 0.01; time < 1; time += 0.05) {
-			const location = -100 - direction * time * length,
-				expected = placement(slides, location, location, view, length);
-			list.forEach((step, index) => {
-				assert.equal(step.k + (time >= step.offset ? direction : 0), expected[index], 'slide ' + index + ' at ' + time.toFixed(2));
+		for (let progress = 0; progress <= 1; progress += 0.01) {
+			const location = from + (to - from) * progress,
+				expected = placement(slides, location, location, view, length, offset);
+			list.forEach((shifts, index) => {
+				const k = shifts.findLast(([at]) => at <= progress)[1];
+				// At a step, the slide is out of view, so both copies are correct there
+				const near = shifts.some(([at]) => at && Math.abs(at - progress) < 0.006);
+				assert.ok(k === expected[index] || near, 'slide ' + index + ' at ' + progress.toFixed(2));
 			});
 		}
+		// The steps are in order, and at a step, the slide is out of view at its old and its new place
+		list.forEach((shifts, slide) => shifts.forEach(([at, k], index) => {
+			assert.ok(index ? at > 0 && at < 1 && at >= shifts[index - 1][0] : at === 0);
+			if (index) {
+				const location = from + (to - from) * at;
+				[shifts[index - 1][1], k].forEach((copy) => {
+					const start = slides[slide].start + copy * length + location;
+					assert.ok(start + 300 <= offset || start >= offset + view, 'slide ' + slide + ' shows at its step ' + at.toFixed(3));
+				});
+			}
+		}));
 	}
 });
 

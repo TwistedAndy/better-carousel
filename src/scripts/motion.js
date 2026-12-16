@@ -3,7 +3,6 @@
  */
 
 import { abs } from './geometry.js';
-import { steps } from './loop.js';
 
 // The easing of a goToSnap() motion
 export const EASE = [0.25, 1, 0.5, 1];
@@ -71,7 +70,8 @@ export function snapDuration(duration, count) {
 
 /**
  * Make the motion engine of a carousel. A motion runs as a Web Animations API animation of the container translate, on the compositor.
- * With raf set, it runs as a requestAnimationFrame loop instead, which calls frame() on each frame.
+ * With raf set, it runs as a requestAnimationFrame loop instead, which calls frame() on each frame. If one placement of the loop slides
+ * does not cover the motion, each slide that must move by a period also gets an animation, which moves it when it is out of view.
  * A loop motion moves the container and the slides of a loop carousel at a constant speed, on the compositor, until it stops.
  *
  * @param {HTMLElement} element The container.
@@ -81,9 +81,11 @@ export function snapDuration(duration, count) {
  * @param {((location: number) => void)|null} [tick] Called on each frame of a motion on the compositor, because such a motion runs no script.
  * @param {((from: number, to: number) => Array<[HTMLElement, Keyframe[]]>)|false} [frames] Get the animations of a motion to a location: an element
  * and its keyframes for each animation, and one animation or more. Without it, the motion animates the container translate.
+ * @param {(from: number, to: number) => Array<[HTMLElement, number[][]]>|null} [glide] Get the shifts of the slides for a motion that one
+ * placement does not cover: for each slide, [progress, shift in px] pairs. null if the placement covers the motion.
  * @returns {{run: Function, loop: Function, retarget: Function, stop: Function, current: Function, shifts: Function}}
  */
-export function animator(element, css, frame, done, tick, frames) {
+export function animator(element, css, frame, done, tick, frames, glide) {
 	let state = null,
 		// The timeline time when the last motion stopped
 		stopped = null;
@@ -125,12 +127,19 @@ export function animator(element, css, frame, done, tick, frames) {
 	}
 
 	function animate(at) {
-		const list = frames ? frames(state.from, state.to) : [[element, [{ translate: css(state.from) }, { translate: css(state.to) }]]];
-		// A new animation waits for the compositor, and its time stays at its start until then. This gives a smooth start from rest.
-		// A motion that replaces a motion in the same frame, such as on each wheel event of a trackpad, starts at once. Otherwise each
-		// event replaces a motion that did not start yet, and the carousel does not move.
+		const list = frames ? frames(state.from, state.to) : [[element, [{ translate: css(state.from) }, { translate: css(state.to) }]]],
+			timing = state.loop ? { duration: state.duration, iterations: Infinity } : { duration: state.duration, easing: 'cubic-bezier(' + state.curve + ')', fill: 'forwards' };
+		// Step keyframes for each slide that changes its shift. With the container easing, a keyframe offset is a part of the distance.
+		state.steps = glide?.(state.from, state.to);
+		state.steps?.forEach(([node, shifts]) => {
+			if (shifts.length > 1) {
+				const keys = shifts.flatMap(([offset, shift], index) => [{ translate: css(shifts[index - 1]?.[1] ?? shift), offset }, { translate: css(shift), offset }]);
+				list.push([node, keys.concat({ translate: keys.at(-1).translate })]);
+			}
+		});
+		// A new motion waits for the compositor for a smooth start. A motion that replaces one in the same frame (trackpad wheel) starts at once.
 		state.animations = list.map(([node, keys]) => {
-			const animation = node.animate(keys, { duration: state.duration, easing: 'cubic-bezier(' + state.curve + ')', fill: 'forwards' });
+			const animation = node.animate(keys, timing);
 			if (!at && stopped === document.timeline.currentTime) {
 				animation.startTime = stopped;
 			} else {
@@ -145,26 +154,11 @@ export function animator(element, css, frame, done, tick, frames) {
 	 * Start a motion. It stops the motion that runs.
 	 *
 	 * @param {object} next The state of the new motion. script: true runs it as a requestAnimationFrame loop.
-	 * @param {HTMLElement[]} [nodes] The slides of a loop motion.
 	 */
-	function start(next, nodes) {
+	function start(next) {
 		stop();
 		state = next;
-		if (next.list) {
-			const timing = { duration: next.duration, iterations: Infinity },
-				begin = document.timeline.currentTime,
-				{ from, to, length, direction } = next;
-			next.animations = [
-				element.animate([{ translate: css(from) }, { translate: css(to) }], timing),
-				...nodes.map((node, index) => {
-					const { k, offset } = next.list[index],
-						before = css(k * length),
-						after = css((k + direction) * length);
-					return node.animate([{ translate: before }, { translate: before, offset }, { translate: after, offset }, { translate: after }], timing);
-				})
-			];
-			next.animations.forEach((animation) => animation.startTime = begin);
-		} else if (next.script) {
+		if (next.script) {
 			next.start = performance.now();
 		} else {
 			animate(0);
@@ -191,21 +185,10 @@ export function animator(element, css, frame, done, tick, frames) {
 		 * at the time when it leaves the visible area.
 		 *
 		 * @param {number} from
-		 * @param {number} direction 1 for forward, -1 for back.
-		 * @param {number} duration The time of one iteration, in ms.
-		 * @param {{slides: Array<{start: number, end: number}>, area: {start: number, size: number}, period: number}} geo
-		 * @param {HTMLElement[]} nodes All slides, clones included.
+		 * @param {number} to One period from `from`.
+		 * @param {number} duration The time of one iteration, in ms. The ease gives the time in the iteration, from 0 to 1.
 		 */
-		loop: (from, direction, duration, geo, nodes) => start({
-			from,
-			to: from - direction * geo.period,
-			duration,
-			direction,
-			length: geo.period,
-			list: steps(geo.slides, from, geo.area.size, geo.period, direction, geo.area.start),
-			// The time in the iteration, from 0 to 1
-			ease: (value) => value % 1
-		}, nodes),
+		loop: (from, to, duration) => start({ from, to, duration, loop: true, ease: (value) => value % 1 }),
 
 		/**
 		 * Change the end of the motion that runs. The start, the time and the easing stay, so the motion does not jump.
@@ -214,7 +197,7 @@ export function animator(element, css, frame, done, tick, frames) {
 		 * @returns {boolean} false if no motion runs, or if a loop motion runs: it has no end.
 		 */
 		retarget(to) {
-			if (!state || state.list) {
+			if (!state || state.loop) {
 				return false;
 			}
 			if (to !== state.to) {
@@ -232,17 +215,17 @@ export function animator(element, css, frame, done, tick, frames) {
 		current,
 
 		/**
-		 * Get the translate values of the slides during a loop motion.
+		 * Get the translate values of the slides during a motion with the shifts of glide, such as a loop motion.
 		 *
 		 * @param {number} sign -1 for a right-to-left carousel.
-		 * @returns {number[]|null} The values in px, or null if no loop motion runs.
+		 * @returns {number[]|null} The values in px, or null if no such motion runs.
 		 */
 		shifts(sign) {
-			if (!state?.list) {
+			if (!state?.steps) {
 				return null;
 			}
-			const phase = time() / state.duration % 1;
-			return state.list.map(({ k, offset }) => sign * (phase >= offset ? k + state.direction : k) * state.length);
+			const progress = state.ease(time() / state.duration);
+			return state.steps.map(([, shifts]) => sign * shifts.findLast(([offset]) => offset <= progress)[1]);
 		}
 	};
 }

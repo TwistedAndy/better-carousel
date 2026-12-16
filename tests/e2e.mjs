@@ -395,6 +395,24 @@ const groups = [
 		const first = await page.evaluate(() => ({ snap: window.fixed.selectedSnap(), translate: parseFloat(window.fixed.containerNode().style.translate) || 0 }));
 		check('loop: goToNext() at the last snap goes to the first snap, and the location stays in the first period', last.can && Math.abs(last.translate + 1550) < 1 && first.snap === 0 && Math.abs(first.translate) < 1, JSON.stringify({ last, first }));
 
+		// A one-period motion that one placement does not cover runs on the compositor: no style write per frame, no gap (the slide gap is 10 px)
+		await make({ loop: true, duration: 600 }, { count: 3 });
+		const long = await page.evaluate(async () => {
+			const carousel = window.fixed,
+				writes = { count: 0 },
+				observer = new MutationObserver((list) => (writes.count += list.length)),
+				stop = window.sample(carousel);
+			carousel.goToNext();
+			carousel.goToNext();
+			carousel.goToNext();
+			// Count only the writes after the start of the last motion. The end of the motion writes the container and the slides in view.
+			observer.observe(carousel.containerNode(), { attributes: true, subtree: true, attributeFilter: ['style'] });
+			await new Promise((resolve) => carousel.on('settle', resolve));
+			observer.disconnect();
+			return { ...stop(), writes: writes.count, snap: carousel.selectedSnap() };
+		});
+		check('loop: a motion longer than one placement covers runs with no style write per frame, and no gap shows', long.gap < 10.5 && long.writes < 10 && long.frames > 20 && long.snap === 0, JSON.stringify(long));
+
 		// A press during a motion: the motion stops, the release goes to the nearest snap, and the link under the pointer does not open
 		await make({ duration: 1000 }, { html: '<a href="#press-%i" data-click style="display: block; height: 100%">%i</a>' });
 		await page.evaluate(() => history.replaceState(null, '', '#'));

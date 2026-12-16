@@ -51,23 +51,33 @@ export function pathFits(slides, from, to, view, length) {
 }
 
 /**
- * Get the steps of each slide for an auto scroll iteration. The container moves by one period, from `from` to `from - length` (forward)
- * or to `from + length` (back). Each slide moves by one period at one time in the iteration.
+ * Get the steps of each slide for a motion that one placement does not cover, such as an auto scroll iteration. The k of a slide
+ * changes by one when the slide center is half a period from the center of the visible area. The loop period is at least the area
+ * size plus the largest slide, so the slide is out of view at that time.
  *
  * @param {Array<{start: number, end: number}>} slides
  * @param {number} from
+ * @param {number} to Not equal to from.
  * @param {number} view
  * @param {number} length
- * @param {number} direction 1 for forward, -1 for back.
  * @param {number} [offset] The start of the visible area, relative to the viewport start.
- * @returns {Array<{k: number, offset: number}>} k at the start of the iteration, and the time of the step, from 0 to 1.
+ * @returns {Array<Array<number[]>>} For each slide, [progress, k] pairs: the slide has this k from this part of the distance on.
+ * The first pair has the progress 0.
  */
-export function steps(slides, from, view, length, direction, offset = 0) {
+export function steps(slides, from, to, view, length, offset = 0) {
 	return slides.map((slide) => {
-		const value = (offset + view / 2 - from - (slide.start + slide.end) / 2) / length,
-			k = Math.round(value);
+		// The k of the slide at a location x is round((middle - x) / length)
+		const middle = offset + view / 2 - (slide.start + slide.end) / 2,
+			first = Math.round((middle - from) / length) || 0,
+			last = Math.round((middle - to) / length) || 0,
+			direction = Math.sign(last - first),
+			list = [[0, first]];
 
-		return { k, offset: direction > 0 ? k + 0.5 - value : value - k + 0.5 };
+		for (let k = first; k !== last; k += direction) {
+			list.push([Math.min(1, Math.max(0, (middle - (k + direction / 2) * length - from) / (to - from))), k + direction]);
+		}
+
+		return list;
 	});
 }
 
