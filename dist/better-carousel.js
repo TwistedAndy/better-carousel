@@ -3293,6 +3293,8 @@ function wheel(context) {
 	let time = 0,
 		last = 0,
 		held = false,
+		// true while the deltas of the gesture get smaller: the inertia of a trackpad
+		inertia = false,
 		// true while a gesture scrolls an element in a slide
 		inner = false,
 		// The timer that finds the end of a gesture
@@ -3313,10 +3315,10 @@ function wheel(context) {
 
 		const now = event.timeStamp,
 			gesture = now - time < 200,
-			size = abs(delta),
-			// A delta that does not grow is the inertia of the gesture, not a new push
-			inertia = gesture && size <= last;
+			size = abs(delta);
 
+		// A smaller delta is inertia. An equal delta keeps the state, so the equal steps of a mouse wheel stay pushes.
+		inertia = gesture && (size === last ? inertia : size < last);
 		time = now;
 		last = size;
 		held &&= gesture;

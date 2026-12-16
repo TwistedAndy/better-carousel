@@ -351,6 +351,16 @@ const groups = [
 		const end = await wheel('vertical', [100]);
 		check('wheel: at the last snap, the page scrolls', end.snap === end.last && end.scroll > top, JSON.stringify({ top, end }));
 
+		// Fast steps of a mouse wheel that go past the last snap: the steps after the last snap scroll the page
+		top = await reset('vertical');
+		const past = await wheel('vertical', Array(30).fill(100), 50);
+		check('wheel: fast mouse steps past the last snap scroll the page', past.snap === past.last && past.scroll > top, JSON.stringify({ top, past }));
+
+		// A trackpad flick that gets to the last snap: its inertia, also with equal deltas at the tail, does not scroll the page
+		top = await reset('vertical');
+		const flick = await wheel('vertical', [...Array.from({ length: 20 }, (item, index) => 200 - index * 10), ...Array(10).fill(2)]);
+		check('wheel: the inertia of a flick to the last snap does not scroll the page', flick.snap === flick.last && flick.scroll === top, JSON.stringify({ top, flick }));
+
 		top = await reset('start');
 		const horizontal = await wheel('start', [100]);
 		check('wheel: by default, a vertical wheel over a horizontal carousel scrolls the page', horizontal.snap === 0 && horizontal.scroll > top, JSON.stringify({ top, horizontal }));
